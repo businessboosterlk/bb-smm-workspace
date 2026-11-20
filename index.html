@@ -2903,7 +2903,7 @@ function updateBadges() {
   }
 
   // My tasks, open tasks only
-  const myTasksCount = S.tasks.filter(t => !t.done).length;
+  const myTasksCount = smmMyTasks().filter(t => !t.done).length;
   const myTasksEl = document.getElementById('sb-mytasks-count');
   if (myTasksEl) {
     myTasksEl.textContent = myTasksCount;
@@ -3085,7 +3085,7 @@ function renderToday() {
     d.setDate(start.getDate() + i);
     const ds = toDateStr(d);
     const isToday = d.toDateString() === now.toDateString();
-    const dayTasks = S.tasks.filter(t => !t.done && t.due === ds);
+    const dayTasks = smmMyTasks().filter(t => !t.done && t.due === ds);
     /* the week strip reads the plan the team actually keeps, never content_plans */
     const dayContent = (S.weekPlan || []).filter(r => r.status !== 'done' && smmPlanDate(r) === ds).map(r => ({ title: (r.client_name || 'General') + (r.notes ? ' · ' + r.notes : '') }));
     const dayEvents = (S.events || []).filter(e => e.date === ds);
@@ -3198,7 +3198,7 @@ function renderTodayActions() {
   const today = toDateStr(new Date());
   const d10 = s => (s || '').substring(0, 10);
   const clientName = id => { const c = S.clients.find(x => x.id == id); return c ? c.name : ''; };
-  const dueTasks    = (S.tasks || []).filter(t => !t.done && d10(t.due) === today);
+  const dueTasks    = smmMyTasks().filter(t => !t.done && d10(t.due) === today);
   const dueContent  = (S.weekPlan || []).filter(r => r.status !== 'done' && smmPlanDate(r) === today);
   const sitting     = smmSittingWithClients();
   function panel(title, count, rows, page) {
@@ -3571,21 +3571,62 @@ async function loadTasks() {
     /* EXPLICIT CAP (fault SMM-8, 6 Oct 2026). The table grows about 100 rows a
        month and Supabase silently stops at 1,000. Newest first with the cap
        stated; S.tasksCapped tells My Tasks to say so. */
-    let query = sb.from('tasks').select('*').order('created_at', { ascending: false }).limit(1000);
-    /* PERSONAL. My Tasks is yours even when the boards show everyone, so this
-       reads S_myClientIds and never S.clients. */
-    const scope = currentSmmScope();
-    if (scope) {
-      const ids = S_myClientIds;
-      if (ids.length) query = query.in('client_id', ids);
-      else { S.tasks = []; return; }
-    }
-    const { data, error } = await query;
+    /* ONE TASK BOOK FOR EVERYONE (20 Nov 2026, Thulaib). S.tasks holds EVERY task,
+       the same rows the Command Centre and the Video System read, so a task on any
+       client shows on that client's page for every seat and a tick is one shared
+       row. This read used to be narrowed to the seat's own clients, which hid
+       other seats' client tasks and left Hithesh (no clients yet) with none at all.
+       PERSONAL surfaces (My Tasks, the badge, the calendar, the daily popup) stay
+       yours: they go through smmMyTasks(), never S.tasks directly. */
+    const { data, error } = await sb.from('tasks').select('*').order('created_at', { ascending: false }).limit(1000);
     if (error) throw error;
     S.tasks = data || [];
     S.tasksCapped = S.tasks.length === 1000;
   } catch (e) { console.error(e); }
 }
+
+/* The signed-in seat's OWN tasks: their clients only, never the whole book. Lazy on
+   purpose, because loadTasks and loadClients run side by side and S_myClientIds may
+   not be filled when the tasks arrive. Thulaib and Shiara (no scope) see all. */
+function smmMyTasks() {
+  const all = S.tasks || [];
+  if (!currentSmmScope()) return all;
+  const mine = new Set((S_myClientIds || []).map(String));
+  return all.filter(t => t.client_id != null && mine.has(String(t.client_id)));
+}
+
+/* LIVE TASK SYNC (20 Nov 2026). A tick made in the Command Centre, the Video System
+   or another seat's browser used to show here only after a reload. Re-read the shared
+   task book every 30 seconds while the tab is open and on return to the tab, and
+   repaint only what is on screen. Skips while a task form is open so a typing
+   person is never interrupted. */
+(function () {
+  var busy = false;
+  function anyTaskModalOpen() {
+    var ms = document.querySelectorAll('[id^="modal-"]');
+    for (var i = 0; i < ms.length; i++) { if (ms[i].style.display === 'flex') return true; }
+    return false;
+  }
+  async function pull() {
+    if (busy || document.visibilityState !== 'visible' || !sb || !S.currentUser) return;
+    if (anyTaskModalOpen()) return;
+    busy = true;
+    try {
+      var before = JSON.stringify((S.tasks || []).map(function (t) { return [t.id, t.done, t.title, t.assign, t.due, t.priority]; }));
+      await loadTasks();
+      var after = JSON.stringify((S.tasks || []).map(function (t) { return [t.id, t.done, t.title, t.assign, t.due, t.priority]; }));
+      if (before === after) return;
+      if (S.currentPage === 'my-tasks' && typeof renderMyTasks === 'function') renderMyTasks();
+      if (S.currentPage === 'clients' && typeof renderClients === 'function') renderClients();
+      var cpl = document.getElementById('cp-tasks-list');
+      if (S.currentClientId && cpl && cpl.offsetParent !== null && typeof openClientProfile === 'function') openClientProfile(S.currentClientId);
+    } catch (e) { /* the next tick tries again */ }
+    finally { busy = false; }
+  }
+  window.smmTaskSyncNow = pull;
+  setInterval(pull, 30000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pull(); });
+})();
 
 
 async function loadShoots() {
@@ -6615,7 +6656,7 @@ function renderMyTasks() {
   var fClient = (document.getElementById('mt-filter-client') || {}).value || 'all';
   var fPriority = (document.getElementById('mt-filter-priority') || {}).value || 'all';
   var fCat = (document.getElementById('mt-filter-category') || {}).value || 'all';
-  var tasks = (S.tasks || []).filter(function(t) {
+  var tasks = smmMyTasks().filter(function(t) {
     if (fClient !== 'all' && String(t.client_id) !== String(fClient)) return false;
     if (fPriority !== 'all' && (t.priority || '').toUpperCase() !== fPriority) return false;
     if (fCat !== 'all' && t.category !== fCat) return false;
@@ -6725,7 +6766,7 @@ function renderSmmMissions() {
   grid.innerHTML = smms.map(function(entry) {
     var key = entry[0], info = entry[1], scope = info.smm;
     var clientCount = S.clients.filter(function(c) { return c.assigned_smm === scope; }).length;
-    var tasksDue = (S.tasks || []).filter(function(t) { return !t.done; }).length;
+    var tasksDue = smmMyTasks().filter(function(t) { return !t.done; }).length;
     var contentActive = (S.content || []).filter(function(c) { return c.assigned_smm === scope && c.status !== 'posted'; }).length;
     return '<div onclick="openSmmMissionModal(\'' + key + '\')" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor=\'var(--accent)\';this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.borderColor=\'var(--border)\';this.style.transform=\'none\'"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FF2D78);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#000;flex-shrink:0">' + info.code + '</div><div><div style="font-size:14px;font-weight:700;color:#fff">' + info.name + '</div><div style="font-size:11px;color:var(--text3)">' + info.role + '</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div style="text-align:center;background:rgba(0,229,255,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:var(--accent)">' + clientCount + '</div><div style="font-size:10px;color:var(--text3)">Clients</div></div><div style="text-align:center;background:rgba(251,191,36,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:#FBBF24">' + tasksDue + '</div><div style="font-size:10px;color:var(--text3)">Tasks</div></div><div style="text-align:center;background:rgba(255,45,120,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:#FF2D78">' + contentActive + '</div><div style="font-size:10px;color:var(--text3)">Content</div></div></div></div>';
   }).join('');
@@ -6745,7 +6786,7 @@ function openSmmMissionModal(userKey) {
   if (!listEl) return;
   var scope = info.smm;
   var clients = S.clients.filter(function(c) { return !scope || c.assigned_smm === scope; });
-  var tasks = (S.tasks || []).filter(function(t) { return !t.done; });
+  var tasks = smmMyTasks().filter(function(t) { return !t.done; });
   var html = '<div style="margin-bottom:20px"><div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px">Assigned Clients (' + clients.length + ')</div>';
   html += clients.length ? clients.map(function(c) { return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:6px;font-size:13px;font-weight:600;color:#fff">' + escHtml(c.name) + ' <span style="font-size:11px;color:var(--text3);font-weight:400">' + (c.package || '') + '</span></div>'; }).join('') : '<div style="color:var(--text3);font-size:13px">No clients assigned</div>';
   html += '</div><div style="margin-bottom:20px"><div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px">Active Tasks (' + tasks.length + ')</div>';
