@@ -535,7 +535,40 @@ body:has(#login:not(.gone)) .main { visibility: hidden; }
 }
 .sop-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
 
-/* ============ PILLARS ============ */
+/* ============ PILLARS: SEVEN A DAY, ONE PERSON ONE COLUMN ============ */
+/* Rebuilt 29 Nov 2026. The old grid held 7 cards x 3 sub-ticks = 21 ticks, the
+   same list for every seat, and in all of November not one was ticked. A day is
+   a column read top to bottom, so that is what this draws. */
+.pillars-day { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 900px) { .pillars-day.cols-2 { grid-template-columns: repeat(2, 1fr); } .pillars-day.cols-3 { grid-template-columns: repeat(3, 1fr); } }
+.pcol { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px 10px; border-left: 3px solid var(--cyan); }
+.pcol.pcol-view { border-left-color: var(--text3); }
+.pcol-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.pcol-who { font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.pcol-role { font-size: 10px; color: var(--text3); letter-spacing: 0.04em; text-transform: uppercase; }
+.pcol-done { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--text3); }
+.pcol-done.all { color: var(--green); }
+.pcol-note { font-size: 10px; color: var(--text3); margin-bottom: 8px; }
+.pbar { height: 4px; background: var(--bg3); border-radius: 3px; overflow: hidden; margin: 6px 0 10px; }
+.pbar-fill { height: 100%; background: var(--cyan); transition: width 0.2s; }
+.pbar-fill.all { background: var(--green); }
+.pillar-tasks { list-style: none; padding: 0; margin: 0; }
+.pillar-task { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 12px; color: var(--text2); cursor: pointer; border-top: 1px solid var(--border); }
+.pillar-task:first-child { border-top: none; }
+.pcol-view .pillar-task { cursor: default; }
+.ptime { font-family: 'Poppins', sans-serif; font-size: 10px; font-weight: 700; color: var(--text3); width: 36px; flex-shrink: 0; }
+.pbox { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--bg); line-height: 1; }
+.pillar-task.done .pbox { background: var(--cyan); border-color: var(--cyan); }
+.pillar-task.done .pbox::after { content: "\2713"; }
+.pwrap { flex: 1; min-width: 0; }
+.plabel { display: block; font-size: 12px; font-weight: 600; color: var(--text); }
+.pillar-task.done .plabel { color: var(--text3); text-decoration: line-through; }
+.psub { display: block; font-size: 10px; color: var(--text3); margin-top: 1px; }
+.pat { font-size: 10px; color: var(--green); font-weight: 700; flex-shrink: 0; }
+.pillar-task input[type="checkbox"] { width: 13px; height: 13px; accent-color: var(--cyan); flex-shrink: 0; }
+.pillar-task.done { color: var(--text3); }
+
+/* kept: the old grid class is still referenced by the three-meals strip styling */
 .pillars-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 12px;
@@ -565,16 +598,6 @@ body:has(#login:not(.gone)) .main { visibility: hidden; }
   color: var(--text3); font-weight: 700;
 }
 .pillar-desc { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
-.pillar-tasks { list-style: none; padding: 0; margin: 0; }
-.pillar-task {
-  display: flex; align-items: center; gap: 8px;
-  padding: 5px 0; font-size: 11px; color: var(--text2);
-  cursor: pointer;
-}
-.pillar-task input[type="checkbox"] {
-  width: 13px; height: 13px; accent-color: var(--cyan); flex-shrink: 0;
-}
-.pillar-task.done { color: var(--text3); text-decoration: line-through; }
 
 /* ============ TODAY HERO ============ */
 .today-hero {
@@ -1740,8 +1763,10 @@ tr:last-child td { border-bottom: none; }
     <div class="stitle">This Week <a onclick="nav('weeklyplan')" style="margin-left:auto;font-size:10px;color:var(--cyan);cursor:pointer;text-transform:none;letter-spacing:0">View Calendar →</a></div>
     <div class="week-strip" id="week-strip"></div>
 
-    <div class="stitle" style="margin-top:4px">Seven Pillars <span class="cnt">Complete in order</span></div>
-    <div class="pillars-grid" id="pillars-grid" style="margin-bottom:18px"></div>
+    <div id="pillars-wrap">
+    <div class="stitle" style="margin-top:4px"><span id="pillars-title">Your Day</span> <span class="cnt" id="pillars-count"></span></div>
+    <div class="pillars-day" id="pillars-grid" style="margin-bottom:18px"></div>
+    </div>
 
     <div class="stitle">Daily Client Tasks <span class="cnt">Stories + Gmail sweep</span></div>
     <div class="card" style="margin-bottom:14px;padding:16px">
@@ -2541,23 +2566,76 @@ const USER_ROLES = {
   HITHESH:  { code: 'HI', role: 'SMM', name: 'Hithesh', smm: 'HITHESH' }
 };
 
-// ============ PILLARS ============
-const PILLARS = [
-  { name: 'Content Production', color: 'pink', num: '01', desc: 'Posts, videos, stories for every active client',
-    tasks: ['Brief for today reviewed', 'Today\'s posts prepared', 'Tomorrow\'s content ready'] },
-  { name: 'Client Communication', color: 'cyan', num: '02', desc: 'WhatsApp, email, approval loops',
-    tasks: ['Morning check-ins sent', 'Approval links sent', 'EOD updates sent'] },
-  { name: 'Community Management', color: 'purple', num: '03', desc: 'DMs, comments, mentions, tags',
-    tasks: ['DMs answered (inbox zero)', 'Comments replied', 'Tags and mentions handled'] },
-  { name: 'Performance Review', color: 'green', num: '04', desc: 'Check what worked, what flopped',
-    tasks: ['Yesterday\'s post reviewed', 'Top 3 posts flagged', 'Underperformers noted'] },
-  { name: 'Content Planning', color: 'orange', num: '05', desc: 'Next week\'s calendar, shoot prep',
-    tasks: ['Next week calendar live', 'Shoots confirmed', 'Scripts in review'] },
-  { name: 'Reporting & Admin', color: 'yellow', num: '06', desc: 'Data, screenshots, pipeline hygiene',
-    tasks: ['Pipeline updated', 'Analytics screenshots saved', 'Daily log submitted'] },
-  { name: 'Learning & Growth', color: 'cyan', num: '07', desc: 'One thing you learned today',
-    tasks: ['One new formula studied', 'One new trend saved', 'One insight shared with team'] }
-];
+// ============ DAILY PILLARS: SEVEN PER PERSON, IN THE ORDER THE DAY HAPPENS ============
+/* Thulaib, 27 Nov 2026: "I want them to add 7 pillars. So for a day, once they
+   tick it off, I need to get updated ... keep 7 pillars according to their role
+   ... his first pillar is checking up on team, second pillar checking up all the
+   systems to make sure work is going accordingly, third one is to make sure
+   errors are not made."
+
+   What was here before: one generic list of 7 pillars with 3 sub-ticks each, the
+   same for every seat, 21 ticks a day. Measured 29 Nov 2026: every
+   daily_pillar_state row for NIRVANA and TIANA in November held `meals` and
+   nothing else. Not one pillar ticked in a month, and Hithesh had no row at all.
+   The Video and Graphic systems ask for 6 or 7 NAMED taps shaped to one person's
+   day and are ticked, so that shape is what this takes (bb-build-on-the-best;
+   the gate is answered in ~/bb-systems/smm-pillars/PRIOR-ART.md).
+
+   KEYS ARE NAMES, NEVER POSITIONS. The old keys were "0-1", "3-2", so reordering
+   the list moved every stored tick onto a different line. */
+const PILLAR_SETS = {
+  NIRVANA: { who: 'Nirvana', role: 'Head of social media',
+    note: 'Built on the day agreed 6 Nov: day list, morning round, afternoon round, close.',
+    items: [
+      { key: 'team_check',      time: '08:30', label: 'Team check',      sub: 'Every person on social has today\'s list and has said it back' },
+      { key: 'team_round',      time: '09:30', label: 'Team round',      sub: 'Speak to each one: started, stuck or waiting on somebody' },
+      { key: 'systems_check',   time: '10:00', label: 'Systems check',   sub: 'SMM, Graphic and Video boards opened, every client\'s work moving' },
+      { key: 'error_sweep',     time: '11:00', label: 'Error sweep',     sub: 'Every post going out today read for name, price, date, spelling, account' },
+      { key: 'afternoon_round', time: '14:30', label: 'Afternoon round', sub: 'What has moved since morning, what is stuck, who needs help' },
+      { key: 'client_chats',    time: '16:00', label: 'Client chats',    sub: 'His own clients\' threads answered, nothing left unread' },
+      { key: 'close_day',       time: '18:00', label: 'Close day',       sub: 'Task book ticked, stuck list written, Thulaib and Shiara told' }
+    ] },
+  TIANA: { who: 'Tiana', role: 'Head of social media',
+    note: 'Weighted to getting work out and clearing the book, the heaviest open load in the team.',
+    items: [
+      { key: 'day_open',        time: '08:30', label: 'Day open',        sub: 'Today\'s plan read on every client, anything missing flagged' },
+      { key: 'posts_out',       time: '09:30', label: 'Posts out',       sub: 'What should go out today is scheduled or live, on every client' },
+      { key: 'error_sweep',     time: '10:30', label: 'Error sweep',     sub: 'Every post going out today read for name, price, date, spelling, account' },
+      { key: 'client_chats',    time: '11:30', label: 'Client chats',    sub: 'Every client thread answered, nothing left unread' },
+      { key: 'community_round', time: '14:00', label: 'Community round', sub: 'DMs, comments, tags and mentions cleared on her clients' },
+      { key: 'tomorrow_ready',  time: '16:00', label: 'Tomorrow ready',  sub: 'Tomorrow\'s posts approved, graphic and video briefs sent' },
+      { key: 'close_day',       time: '17:30', label: 'Close day',       sub: 'Task book ticked, overdue list shorter than this morning' }
+    ] },
+  HITHESH: { who: 'Hithesh', role: 'Social media manager',
+    note: 'Works under the heads: doing the work and reporting it, never checking other people.',
+    items: [
+      { key: 'day_brief',       time: '08:30', label: 'Day brief',       sub: 'Today\'s list taken from the head and confirmed back' },
+      { key: 'content_ready',   time: '10:00', label: 'Content ready',   sub: 'Today\'s captions and assets prepared on the clients he was given' },
+      { key: 'posts_out',       time: '11:30', label: 'Posts out',       sub: 'What should be out is out, proof saved' },
+      { key: 'community_round', time: '13:30', label: 'Community round', sub: 'DMs, comments, tags and mentions cleared' },
+      { key: 'briefs_sent',     time: '15:00', label: 'Briefs sent',     sub: 'Tomorrow\'s graphic and video briefs in the Hub, never WhatsApp' },
+      { key: 'report_to_head',  time: '17:00', label: 'Report to head',  sub: 'What he finished and what he could not, said to his head' },
+      { key: 'close_day',       time: '17:30', label: 'Close day',       sub: 'Task book ticked, tomorrow\'s list taken' }
+    ] }
+};
+/* WHO SEES WHOSE DAY. The ticks are each person\'s own report, so only the owner
+   may tick, exactly as walk-pillars.mjs proves on the Video System. Thulaib and
+   Shiara see all three read only. A head sees their own day and Hithesh\'s; they
+   do not see each other, because two heads watching one head\'s day is how a
+   person ends up managed twice. */
+function pillarSetFor(name) { return PILLAR_SETS[(name || '').toUpperCase()] || null; }
+function pillarSeatsVisible() {
+  var me = (S.currentUser || '').toUpperCase();
+  if (me === 'THULAIB' || me === 'SHIARA') return ['NIRVANA', 'TIANA', 'HITHESH'];
+  if (me === 'NIRVANA' || me === 'TIANA') return [me, 'HITHESH'];
+  if (PILLAR_SETS[me]) return [me];
+  return [];
+}
+function pillarCanTick(seat) { return (S.currentUser || '').toUpperCase() === (seat || '').toUpperCase(); }
+function pillarDoneCount(seat, state) {
+  var set = pillarSetFor(seat); if (!set) return 0;
+  return set.items.filter(function (it) { return state && state[it.key] === true; }).length;
+}
 
 // ============ SOPs CONTENT ============
 const SOPS = [
@@ -3110,34 +3188,10 @@ function renderToday() {
     strip.appendChild(el);
   }
 
-  // Pillars
-  const pg = document.getElementById('pillars-grid');
-  pg.innerHTML = '';
-  PILLARS.forEach((p, idx) => {
-    const card = document.createElement('div');
-    card.className = `pillar-card p-${p.color}`;
-    card.innerHTML = `
-      <div class="pillar-head">
-        <div class="pillar-name">${p.name}</div>
-        <div class="pillar-num">${p.num}</div>
-      </div>
-      <div class="pillar-desc">${p.desc}</div>
-      <ul class="pillar-tasks">
-        ${p.tasks.map((t, i) => `<li class="pillar-task" data-key="${idx}-${i}"><input type="checkbox" class="pillar-check" data-key="${idx}-${i}"><span>${t}</span></li>`).join('')}
-      </ul>
-    `;
-    pg.appendChild(card);
-  });
-  document.querySelectorAll('.pillar-check').forEach(cb => {
-    const k = 'pillar-' + cb.dataset.key + '-' + toDateStr(now);
-    if (localStorage.getItem(k) === '1') { cb.checked = true; cb.closest('.pillar-task').classList.add('done'); }
-    cb.addEventListener('change', () => {
-      localStorage.setItem(k, cb.checked ? '1' : '0');
-      cb.closest('.pillar-task').classList.toggle('done', cb.checked);
-      syncPillarsToDb(now);
-    });
-  });
-  loadPillarsFromDb(now);
+  // Pillars: seven a day, one column per person. Draw what is held, then read
+  // the day and draw again, so the page never waits on the network to show.
+  renderPillarsDay();
+  pillarLoadStates(toDateStr(now)).then(renderPillarsDay);
 
   // EOD
   document.querySelectorAll('.eod-check').forEach((cb, i) => {
@@ -3229,49 +3283,191 @@ function toDateStr(d) {
 }
 function titleCase(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
 
-// ============ PILLAR SUPABASE SYNC ============
-async function syncPillarsToDb(date) {
-  if (!sb || !S.currentUser) return;
-  var dateStr = toDateStr(date);
-  var state = {};
-  /* MERGE, never overwrite. This row is shared with the three-meals strip,
-     which keeps its timestamps under state.meals. Rebuilding state from the
-     pillar checkboxes alone and upserting would wipe the meals every time a
-     pillar was ticked: two writers, one row, same class as L-SMM-008. */
-  try {
-    var cur = await sb.from('daily_pillar_state').select('state').eq('user_name', S.currentUser).eq('pillar_date', dateStr).maybeSingle();
-    if (cur.data && cur.data.state) state = Object.assign({}, cur.data.state);
-  } catch(e) {}
-  document.querySelectorAll('.pillar-check').forEach(function(cb) {
-    state[cb.dataset.key] = cb.checked;
-  });
-  try {
-    await sb.from('daily_pillar_state').upsert({
-      user_name: S.currentUser,
-      pillar_date: dateStr,
-      state: state,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'user_name,pillar_date' });
-  } catch(e) { console.warn('Pillar sync failed:', e); }
+// ============ PILLAR STATE: READ, DRAW, TICK ============
+/* One row per person per day in daily_pillar_state, `state` a JSON object of
+   {pillar key: true} plus `state.pillar_at` holding the clock time of each tick
+   and `state.meals` which belongs to the three meals strip. Every reader and
+   writer here leaves the keys it does not own alone. */
+var PILLAR_STATE = {};      /* seat -> state object for the day on screen */
+var PILLAR_DATE  = null;
+
+function pillarTimeNow() {
+  var d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 
-async function loadPillarsFromDb(date) {
-  if (!sb || !S.currentUser) return;
-  var dateStr = toDateStr(date);
-  try {
-    var result = await sb.from('daily_pillar_state').select('state').eq('user_name', S.currentUser).eq('pillar_date', dateStr).maybeSingle();
-    if (result.data && result.data.state) {
-      document.querySelectorAll('.pillar-check').forEach(function(cb) {
-        var k = cb.dataset.key;
-        if (result.data.state[k] !== undefined) {
-          cb.checked = result.data.state[k];
-          cb.closest('.pillar-task').classList.toggle('done', cb.checked);
-          localStorage.setItem('pillar-' + k + '-' + dateStr, cb.checked ? '1' : '0');
-        }
-      });
-    }
-  } catch(e) { /* not critical */ }
+async function pillarLoadStates(dateStr) {
+  var seats = pillarSeatsVisible();
+  PILLAR_DATE = dateStr;
+  if (!sb || !seats.length) return PILLAR_STATE;
+  /* ONE RETRY BEFORE ANYBODY IS TOLD, the Video System's rule: a laptop waking
+     from sleep failed this read four times in an evening while the row was
+     there all along. */
+  var attempt = async function () {
+    try { return await sb.from('daily_pillar_state').select('user_name,state').in('user_name', seats).eq('pillar_date', dateStr); }
+    catch (e) { return { data: null, error: e }; }
+  };
+  var r = await attempt();
+  if (r.error) { await new Promise(function (f) { setTimeout(f, 4000); }); r = await attempt(); }
+  if (r.error) { console.warn('Pillar read failed:', r.error); return PILLAR_STATE; }
+  PILLAR_STATE = {};
+  seats.forEach(function (st) { PILLAR_STATE[st] = {}; });
+  (r.data || []).forEach(function (row) { PILLAR_STATE[(row.user_name || '').toUpperCase()] = row.state || {}; });
+  return PILLAR_STATE;
 }
+
+/* SAVE A CHANGE, NEVER A COPY (L-ESTATE-TWO-DEVICES, 15 Oct 2026). The old save
+   walked every checkbox on screen and wrote the whole set, so a tick on the
+   phone erased every tick made on the laptop since the page opened, and the
+   three meals timestamps with them. This notes the one value wanted, reads the
+   row FRESH, sets only that key, writes. If the fresh read fails nothing is
+   written, because saving an empty day on top of a real one is the exact loss
+   this exists to stop. */
+async function pillarToggle(seat, key) {
+  seat = (seat || '').toUpperCase();
+  if (!pillarCanTick(seat)) return;
+  var set = pillarSetFor(seat); if (!set) return;
+  if (!set.items.some(function (it) { return it.key === key; })) return;
+  var dateStr = PILLAR_DATE || toDateStr(new Date());
+  var want = !(PILLAR_STATE[seat] && PILLAR_STATE[seat][key] === true);
+
+  /* the screen changes at the tap, and goes back if the write is refused */
+  var before = Object.assign({}, PILLAR_STATE[seat] || {});
+  var optimistic = Object.assign({}, before);
+  optimistic[key] = want;
+  optimistic.pillar_at = Object.assign({}, before.pillar_at || {});
+  if (want) optimistic.pillar_at[key] = pillarTimeNow(); else delete optimistic.pillar_at[key];
+  PILLAR_STATE[seat] = optimistic;
+  renderPillarsDay();
+
+  try {
+    var cur = await sb.from('daily_pillar_state').select('state').eq('user_name', seat).eq('pillar_date', dateStr).maybeSingle();
+    if (cur.error) throw cur.error;
+    var fresh = (cur.data && cur.data.state) || {};
+    var next = Object.assign({}, fresh);
+    next[key] = want;
+    next.pillar_at = Object.assign({}, fresh.pillar_at || {});
+    if (want) next.pillar_at[key] = pillarTimeNow(); else delete next.pillar_at[key];
+    var up = await sb.from('daily_pillar_state').upsert({
+      user_name: seat, pillar_date: dateStr, state: next, updated_at: new Date().toISOString()
+    }, { onConflict: 'user_name,pillar_date' });
+    if (up.error) throw up.error;
+    PILLAR_STATE[seat] = next;
+    /* Mirror the done list into the Command Centre's `pillars` table, exactly as
+       the Video and Graphic systems do, so the home card reads the right count.
+       It carries no date, so it is a mirror and never the record. */
+    try {
+      var done = pillarSetFor(seat).items.filter(function (it) { return next[it.key] === true; }).map(function (it) { return it.key; });
+      await sb.from('pillars').upsert({ who: seat, done_ids: JSON.stringify(done), updated_at: new Date().toISOString() }, { onConflict: 'who' });
+    } catch (e) { /* the mirror is not the record */ }
+  } catch (e) {
+    PILLAR_STATE[seat] = before;
+    if (typeof toast === 'function') toast('That tick did not save. Try again when you have signal', 'error');
+    else alert('That tick did not save. Try again when you have signal');
+    console.warn('Pillar toggle failed:', e);
+  }
+  renderPillarsDay();
+}
+
+async function pillarReset(seat) {
+  seat = (seat || '').toUpperCase();
+  if (!pillarCanTick(seat)) return;
+  var set = pillarSetFor(seat); if (!set) return;
+  if (!confirm('Clear all seven ticks for today?')) return;
+  var dateStr = PILLAR_DATE || toDateStr(new Date());
+  try {
+    var cur = await sb.from('daily_pillar_state').select('state').eq('user_name', seat).eq('pillar_date', dateStr).maybeSingle();
+    if (cur.error) throw cur.error;
+    var next = Object.assign({}, (cur.data && cur.data.state) || {});
+    set.items.forEach(function (it) { delete next[it.key]; if (next.pillar_at) delete next.pillar_at[it.key]; });
+    var up = await sb.from('daily_pillar_state').upsert({ user_name: seat, pillar_date: dateStr, state: next, updated_at: new Date().toISOString() }, { onConflict: 'user_name,pillar_date' });
+    if (up.error) throw up.error;
+    PILLAR_STATE[seat] = next;
+    try { await sb.from('pillars').upsert({ who: seat, done_ids: '[]', updated_at: new Date().toISOString() }, { onConflict: 'who' }); } catch (e) {}
+  } catch (e) { console.warn('Pillar reset failed:', e); }
+  renderPillarsDay();
+}
+
+function pillarColumnHtml(seat) {
+  var set = pillarSetFor(seat); if (!set) return '';
+  var st = PILLAR_STATE[seat] || {};
+  var mine = pillarCanTick(seat);
+  var done = pillarDoneCount(seat, st);
+  var all = done === set.items.length;
+  var pct = Math.round(done / set.items.length * 100);
+  var at = st.pillar_at || {};
+  return '<div class="pcol' + (mine ? '' : ' pcol-view') + '" data-seat="' + seat + '">'
+    + '<div class="pcol-head">'
+    +   '<span class="pcol-who">' + escHtml(set.who) + '</span>'
+    +   '<span class="pcol-role">' + escHtml(set.role) + '</span>'
+    +   '<span class="pcol-done' + (all ? ' all' : '') + '">' + done + ' of ' + set.items.length + '</span>'
+    + '</div>'
+    + '<div class="pcol-note">' + (mine ? escHtml(set.note) : 'Their own report on their day. View only.') + '</div>'
+    + '<div class="pbar"><div class="pbar-fill' + (all ? ' all' : '') + '" style="width:' + pct + '%"></div></div>'
+    + '<ul class="pillar-tasks">'
+    + set.items.map(function (it) {
+        var on = st[it.key] === true;
+        return '<li class="pillar-task' + (on ? ' done' : '') + '"'
+          + (mine ? ' data-pillar="' + it.key + '" data-pseat="' + seat + '" role="button" tabindex="0"' : ' aria-disabled="true"')
+          + '><span class="ptime">' + it.time + '</span>'
+          + '<span class="pbox"></span>'
+          + '<span class="pwrap"><span class="plabel">' + escHtml(it.label) + '</span>'
+          + '<span class="psub">' + escHtml(it.sub) + '</span></span>'
+          + (on && at[it.key] ? '<span class="pat">' + escHtml(at[it.key]) + '</span>' : '')
+          + '</li>';
+      }).join('')
+    + '</ul>'
+    + (mine ? '<div style="text-align:right;padding:6px 0 2px"><button class="btn-ghost" data-pillar-reset="' + seat + '" style="background:none;border:none;color:var(--text3);font-size:10px;font-family:inherit;cursor:pointer;min-height:36px;padding:0 4px">Reset today</button></div>' : '')
+    + '</div>';
+}
+
+function renderPillarsDay() {
+  var pg = document.getElementById('pillars-grid');
+  if (!pg) return;
+  var seats = pillarSeatsVisible();
+  var title = document.getElementById('pillars-title');
+  var count = document.getElementById('pillars-count');
+  if (!seats.length) {
+    pg.innerHTML = '';
+    var wrap = document.getElementById('pillars-wrap');
+    if (wrap) wrap.style.display = 'none';
+    return;
+  }
+  var wrap2 = document.getElementById('pillars-wrap');
+  if (wrap2) wrap2.style.display = '';
+  pg.className = 'pillars-day cols-' + Math.min(seats.length, 3);
+  pg.innerHTML = seats.map(pillarColumnHtml).join('');
+  var me = (S.currentUser || '').toUpperCase();
+  if (title) title.textContent = pillarSetFor(me) ? 'Your Day' : 'The Social Team\'s Day';
+  if (count) {
+    if (pillarSetFor(me)) {
+      var set = pillarSetFor(me);
+      count.textContent = pillarDoneCount(me, PILLAR_STATE[me] || {}) + ' of ' + set.items.length + ' ticked';
+    } else {
+      count.textContent = seats.map(function (st) {
+        return pillarSetFor(st).who + ' ' + pillarDoneCount(st, PILLAR_STATE[st] || {}) + '/7';
+      }).join('  ·  ');
+    }
+  }
+}
+
+/* ONE LISTENER, BOUND ONCE. The rows are redrawn on every tick, so a listener
+   per row would stack up on each redraw. */
+document.addEventListener('click', function (e) {
+  var rs = e.target.closest && e.target.closest('[data-pillar-reset]');
+  if (rs) { pillarReset(rs.getAttribute('data-pillar-reset')); return; }
+  var li = e.target.closest && e.target.closest('[data-pillar]');
+  if (li) { pillarToggle(li.getAttribute('data-pseat'), li.getAttribute('data-pillar')); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var li = e.target.closest && e.target.closest('[data-pillar]');
+  if (li) { e.preventDefault(); pillarToggle(li.getAttribute('data-pseat'), li.getAttribute('data-pillar')); }
+});
+
+/* The old names, kept so nothing that still calls them breaks. */
+async function loadPillarsFromDb(date) { await pillarLoadStates(toDateStr(date || new Date())); renderPillarsDay(); }
+async function syncPillarsToDb() { /* every tick writes its own key now */ }
 
 // ============ CALENDAR SCHEDULE VIEW ============
 function switchCalView(view) {
