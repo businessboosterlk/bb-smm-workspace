@@ -2884,7 +2884,10 @@ const SOPS = [
 // ============ LOGIN ============
 (function initLoginDate() {
   const el = document.getElementById('login-date');
-  if (el) el.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  /* ONE DATE FORMAT (30 Nov 2026). With a year, en-GB puts a comma after the
+     weekday, so the sign-in card read 'Monday, 30 November 2026' and the Today
+     header under it read 'Monday 30 November'. Two formats, one after the other. */
+  if (el) el.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
   /* The once-a-second clock went with the card it wrote into (30 Nov 2026). */
 })();
 
@@ -9239,7 +9242,7 @@ function updateSmmAgentsBadge(count) {
        now says 'Monday 30 November', and the dash between the two dates was an en dash,
        which the house style check fails on. */
     var weekLabel = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' to ' + weekEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-    var reportDate = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var reportDate = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace(',', '');
 
     function rowHtml(c, dotColor, rightText) {
       return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05)">' +
