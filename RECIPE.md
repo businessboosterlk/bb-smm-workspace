@@ -125,4 +125,12 @@ legacy and is not the master.
 
 ## 9. Run costs
 - 2026-11-30 | first | 3 points | storyboard, build, gates, deploy, live verification as all three seats
-- 2026-11-30 | repeat | COSTPOINTS points | two faults on the same screen: the role wording and the Your Day panel. Reproduced on live, fixed, seven new self-test checks, deploy, read back as all three seats
+- 2026-11-30 | repeat | 3 points at most, not isolated | two faults on the same screen: the role wording and the Your
+  Day panel. Reproduced on live, fixed, seven new self-test checks, deploy, read back as all three seats. The week
+  read 79 per cent at 08:20 and 82 at 09:06, so this sitting sits inside a three point rise. Two other chats were
+  running in the same window, so the share is three points at most and the start reading for this task was never
+  taken. Take `cost.py start --week` next time or the figure cannot be worked out at all. This repeat was not a
+  rebuild of the screen, it was two faults found on the screen after it shipped, so it does not measure whether
+  the recipe saves a rebuild. What it did teach is written as L-075 and L-076 in
+  `~/.claude/skills/bb-rock-solid/LANDMINES.md`: a panel that speaks for one person draws one
+  person. A permission token is not a job title.
