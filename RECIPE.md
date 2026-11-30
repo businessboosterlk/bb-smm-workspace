@@ -120,4 +120,4 @@ legacy and is not the master.
   looked at on an iPhone 17 Pro; Today was measured at 375px in a real browser instead.
 
 ## 9. Run costs
-- 2026-11-30 | first | 24 points | storyboard, build, gates, deploy, live verification as all three seats
+- 2026-11-30 | first | 3 points | storyboard, build, gates, deploy, live verification as all three seats
