@@ -1,6 +1,5 @@
 # RECIPE: SMM Workspace, the Today screen
 Kind: system
-Live commit: 0f16f1c
 Ignore: tools/today/all.js
 Live: https://businessboosterlk.github.io/bb-smm-workspace/
 Last verified: 2026-11-30, by chat SMM TODAY DASHBOARD BUILD
@@ -30,11 +29,18 @@ Live commit of the build: 32e08b2, then 10a11e9 (one date format on the sign-in 
   `FINDINGS.md`).
 - Stack note: this app is a LEGACY single-file system, not the Node and Next standard. Any cast from it says so.
 
+There is no `Live commit:` header on purpose. This recipe lives INSIDE the repo it describes, so writing the
+sha of the live commit into it changes that sha: the line can never be true of itself. Check drift this way
+instead, which is what the line was for:
+```bash
+cd ~/bb-wt/smm-pillars && git fetch -q origin && git rev-parse HEAD origin/main   # the two must match
+```
+
 ## 3. Rebuild from nothing
 ```bash
 git clone https://github.com/businessboosterlk/bb-smm-workspace.git ~/bb-smm-rebuild
 cd ~/bb-smm-rebuild
-git checkout 0f16f1c
+git checkout main   # or the sha named in section 1
 # the whole app is index.html. There is no build step, no bundler and no package.json.
 python3 -m http.server 8771
 # then open http://localhost:8771/index.html and sign in with a seat PIN
