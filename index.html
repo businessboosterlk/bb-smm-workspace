@@ -195,9 +195,6 @@ body:has(#login:not(.gone)) .main { visibility: hidden; }
   font-size: 8px; color: var(--cyan); margin: 0;
   letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700;
 }
-.sb-date {
-  font-size: 10px; color: var(--text2); margin: 3px 0 0 0; font-weight: 500;
-}
 .sb-nav { flex: 1; padding: 6px 8px 8px; }
 .sb-grp {
   font-size: 9px; font-weight: 700; text-transform: uppercase;
@@ -599,17 +596,8 @@ body:has(#login:not(.gone)) .main { visibility: hidden; }
 }
 .pillar-desc { font-size: 11px; color: var(--text2); margin-bottom: 10px; }
 
-/* ============ TODAY HERO ============ */
-.today-hero {
-  background: linear-gradient(135deg, var(--bg2), rgba(45,212,232,0.05));
-  border: 1px solid var(--border2);
-  border-radius: var(--r); padding: 22px 24px; margin-bottom: 16px;
-  display: flex; justify-content: space-between; align-items: center; gap: 20px;
-}
-.today-greeting {
-  font-family: 'Poppins', sans-serif; font-size: 22px;
-  font-weight: 700; letter-spacing: -0.02em;
-}
+/* The Today hero card and its three stat numbers went on 30 Nov 2026 with the
+   second greeting they carried. Their CSS went with them. */
 /* Today action grid, the 4 things that need you now */
 .today-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
 .ta-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 15px 16px; display: flex; flex-direction: column; min-height: 118px; min-width: 0; }
@@ -640,17 +628,6 @@ body:has(#login:not(.gone)) .main { visibility: hidden; }
   .g3-stack { grid-template-columns: 1fr; }
   /* Agent alerts: swipeable single row on phones instead of a tall stack
      (two-id specificity beats the runtime-injected #bbs-alert-grid rule) */
-}
-.today-date { font-size: 11px; color: var(--text2); margin-top: 3px; }
-.today-stats { display: flex; gap: 24px; }
-.today-stat { text-align: right; }
-.today-stat-num {
-  font-family: 'Poppins', sans-serif; font-size: 22px;
-  font-weight: 700; letter-spacing: -0.02em;
-}
-.today-stat-lbl {
-  font-size: 9px; letter-spacing: 0.1em; color: var(--text3);
-  text-transform: uppercase; margin-top: 2px; font-weight: 600;
 }
 
 /* ============ FOCUS PANEL ============ */
@@ -1434,8 +1411,6 @@ tr:last-child td { border-bottom: none; }
   .page { padding: 14px 14px 40px; }
   .kanban-board { grid-template-columns: 1fr; }
   .cp-fields, .cp-stats { grid-template-columns: 1fr 1fr; }
-  .today-hero { flex-direction: column; align-items: flex-start; }
-  .today-stats { gap: 14px; }
   .today-actions { grid-template-columns: 1fr; }
   .mobile-topbar { display: flex; }
   .sidebar-backdrop.open { display: block; }
@@ -1546,33 +1521,82 @@ tr:last-child td { border-bottom: none; }
 /* MORNING BRIEF PANEL (7 Oct 2026), ported from the Command Centre console. App font, tabular figures,
    a big number beside a small unit, sentence case, colour only on status dots. Phone: centred head, two by two figures. */
 .bbb{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.bbb-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 20px 14px;background:linear-gradient(180deg,var(--bg3),var(--bg2))}
-.bbb-hi{font-size:20px;font-weight:600;color:var(--text);letter-spacing:-.01em}
-.bbb-sub{font-size:12.5px;color:var(--text2);margin-top:4px}
-.bbb-play{font:inherit;font-size:13px;font-weight:600;color:var(--text);background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:9px 16px;min-height:40px;cursor:pointer;white-space:nowrap}
-.bbb-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.bbb-tile{padding:14px 20px 16px;border-right:1px solid var(--border);min-width:0}
+.bbb-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+/* a tile is a button, because every figure on this screen opens the rows that made it */
+.bbb-tile{display:flex;flex-direction:column;gap:8px;align-items:stretch;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-right:1px solid var(--border);padding:16px 20px 15px;min-width:0;min-height:112px;cursor:pointer}
 .bbb-tile:last-child{border-right:0}
-.bbb-t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbb-tile:hover{background:var(--bg3)}
+.bbb-tile:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bbb-t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbb-dot{width:8px;height:8px;border-radius:50%;flex:none}
-.bbb-v{display:flex;align-items:baseline;gap:6px;margin-top:8px;white-space:nowrap;overflow:hidden}
-.bbb-big{font-size:24px;font-weight:600;color:var(--text);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums lining-nums}
-.bbb-unit{font-size:12px;font-weight:500;color:var(--text2);overflow:hidden;text-overflow:ellipsis}
-.bbb-list{padding:4px 20px 8px}
-.bbb-row{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-top:1px solid var(--border);padding:11px 0;cursor:pointer}
+.bbb-v{display:flex;align-items:baseline;gap:7px;min-width:0}
+.bbb-big{font-size:28px;font-weight:600;color:var(--text);letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums lining-nums;flex:none}
+.bbb-unit{font-size:12px;font-weight:500;color:var(--text2);line-height:1.3;min-width:0}
+/* the one source the figure above is counted from, named under it */
+.bbb-src{font-size:11px;color:var(--text3);line-height:1.35;margin-top:auto}
+.bbb-need{border-top:1px solid var(--border);padding:15px 20px 14px}
+.bbb-needhd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bbb-needt{font-size:14px;font-weight:600;color:var(--text)}
+.bbb-needs{font-size:12px;color:var(--text3)}
+.bbb-play{font:inherit;font-size:13px;font-weight:600;color:var(--text);background:var(--bg4);border:1px solid var(--border);border-radius:999px;padding:8px 15px;min-height:40px;cursor:pointer;white-space:nowrap;margin-left:auto}
+.bbb-list{padding:2px 0 0}
+.bbb-row{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-top:1px solid var(--border);padding:12px 0;cursor:pointer}
 .bbb-row:first-child{border-top:0}
+.bbb-row:hover .bbb-line{color:var(--accent)}
 .bbb-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
 .bbb-line{font-size:14px;line-height:1.35}
 .bbb-detail{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbb-go{font-size:12px;color:var(--text2)}
 .bbb-row:hover .bbb-go{color:var(--accent)}
-.bbb-empty{font-size:13.5px;color:var(--text2);padding:12px 0}
+.bbb-empty{font-size:13.5px;color:var(--text2);padding:12px 0 4px}
+/* why a row is on the list, under the row, never a second column */
+.ta-why{display:block;font-size:11px;color:var(--text3);font-weight:400;margin-top:2px}
+.ta-row .ta-main{white-space:normal}
+.ta-sum{margin-top:10px;font-size:11px;color:var(--text3);line-height:1.4}
+.cna-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border);padding:9px 0;cursor:pointer}
+.cna-row:last-child{border-bottom:0}
+.cna-row:hover .cna-name{color:var(--accent)}
+.cna-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cna-name{font-size:12px;font-weight:700;color:var(--text)}
+.cna-why{font-size:11px;color:var(--text3);line-height:1.35}
+.cna-n{font-size:13px;font-weight:700;color:var(--red)}
+.cna-ok{padding:14px 0;font-size:11px;color:var(--text3)}
+/* the drawer: the rows behind one figure */
+.bbd-src{font-size:11.5px;color:var(--text3);line-height:1.4;margin-top:4px;max-width:46ch}
+.bbd-body{display:flex;flex-direction:column;overflow-y:auto;max-height:52vh;margin:4px 0 12px}
+.bbd-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--text);background:none;border:0;border-top:1px solid var(--border);padding:12px 2px;cursor:pointer;min-height:44px}
+.bbd-row:first-child{border-top:0}
+.bbd-row:hover .bbd-main{color:var(--accent)}
+.bbd-row.done{opacity:.5}
+.bbd-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bbd-main{font-size:13.5px;line-height:1.35}
+.bbd-sub{font-size:11.5px;color:var(--text3);line-height:1.35}
+.bbd-right{font-size:12px;color:var(--text2);flex:none;font-variant-numeric:tabular-nums lining-nums}
+.bbd-empty{font-size:13.5px;color:var(--text2);padding:14px 2px}
+/* Today's Focus cards: one colour bar, no emoji, no icon drawn by hand */
+.fp-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.fp-card{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--fp,var(--border));border-radius:10px;padding:10px 13px;min-width:220px;flex:1;min-height:44px;cursor:pointer}
+.fp-card:hover{background:var(--bg3)}
+.fp-label{font-size:12.5px;font-weight:600;line-height:1.3}
+.fp-sub{font-size:11px;color:var(--text3);line-height:1.35}
+.fp-more{font-size:11px;color:var(--text3);align-self:center;padding:0 4px}
+/* PHONE, BUILT ON ITS OWN. Tiles two by two, never a squeezed row of four, and the
+   source line keeps its own line under the figure. The desk layout above is a desk
+   layout, not this column stretched. */
 @media (max-width:719px){
-  .bbb-head{flex-direction:column;text-align:center}
-  .bbb-play{width:100%}
   .bbb-hud{grid-template-columns:1fr 1fr}
-  .bbb-tile:nth-child(2){border-right:0}
+  .bbb-tile{padding:14px 16px 13px;min-height:104px;gap:7px}
+  .bbb-tile:nth-child(2n){border-right:0}
   .bbb-tile:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .bbb-big{font-size:24px}
+  .bbb-need{padding:14px 16px 12px}
+  .bbb-needhd{gap:8px}
+  /* the brief button stays beside the heading on a phone. Full width made the
+     voice toy the loudest thing on the screen, above the two jobs that need you. */
+  .bbb-play{font-size:12px;padding:7px 13px;min-height:36px;margin-left:auto;order:2}
+  .bbb-needs{order:3;flex:0 0 100%}
+  .bbb-detail{white-space:normal}
+  .bbd-body{max-height:56vh}
 }
 </style>
 </head>
@@ -1608,10 +1632,8 @@ tr:last-child td { border-bottom: none; }
   <div class="sb-brand">
     <img src="bb-logo.png" class="sb-logo-img" alt="Business Booster">
     <div style="font-size:11px;font-weight:800;color:#00E5FF;letter-spacing:0.15em;text-transform:uppercase;margin-top:2px">SMM WORKSPACE</div>
-    <div style="margin-top:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px">
-      <div id="sb-time" style="font-family:'Poppins',sans-serif;font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.02em;line-height:1">·</div>
-      <div id="sb-date" style="font-size:10px;color:rgba(255,255,255,0.45);margin-top:5px;font-weight:500;letter-spacing:0.05em">·</div>
-    </div>
+    <!-- THE 26px CLOCK CARD IS GONE (30 Nov 2026, Thulaib). The phone and the laptop
+         both already show the time, and this one was the biggest text in the rail. -->
   </div>
   <nav class="sb-nav">
     <div class="sb-grp">Daily</div>
@@ -1720,25 +1742,12 @@ tr:last-child td { border-bottom: none; }
       <div><div class="ph-title">Today</div><div class="ph-sub" id="today-sub">Your daily operating system</div></div>
     </div>
 
-    <!-- THREE MEALS: the checks done three times a day, every day -->
-    <div id="meals-strip" class="meals"></div>
-
-    <!-- BB INTELLIGENCE PANEL -->
+    <!-- THE DAY (30 Nov 2026). Four tiles, each naming its one source and opening the
+         exact rows that made its number, then the three worst things, worst first.
+         The greeting and the date live in the page header above and nowhere else. -->
     <div id="intel-panel" style="margin-bottom:18px"></div>
 
-    <div class="today-hero">
-      <div>
-        <div class="today-greeting" id="today-greeting">Good morning</div>
-        <div class="today-date" id="today-date">·</div>
-      </div>
-      <div class="today-stats">
-        <div class="today-stat"><div class="today-stat-num" id="stat-posts">0</div><div class="today-stat-lbl">Posts Today</div></div>
-        <div class="today-stat"><div class="today-stat-num" id="stat-review">0</div><div class="today-stat-lbl">With Clients</div></div>
-        <div class="today-stat"><div class="today-stat-num" id="stat-shoots">0</div><div class="today-stat-lbl">Shoots This Week</div></div>
-      </div>
-    </div>
-
-    <!-- TODAY ACTION GRID, the 4 things that need you now -->
+    <!-- SITTING WITH A CLIENT, and WHICH CLIENT IS WAITING. The two add up in print. -->
     <div class="today-actions" id="today-actions"></div>
 
     <!-- PRODUCTION SUMMARY, video/graphic work for your clients -->
@@ -1787,6 +1796,12 @@ tr:last-child td { border-bottom: none; }
         </div>
       </div>
     </div>
+
+    <!-- THREE MEALS: the checks done three times a day. Moved below the work on
+         30 Nov 2026 (it used to sit above everything). Still on Today: this is the
+         only place the meal checks live. -->
+    <div class="stitle">The three meals <span class="cnt">Systems, pages, chats, inbox</span></div>
+    <div id="meals-strip" class="meals"></div>
 
     <div class="stitle">End of Day Checklist <span class="cnt" id="eod-progress">0 / 8</span></div>
     <div class="card" style="padding:16px">
@@ -2415,6 +2430,19 @@ tr:last-child td { border-bottom: none; }
   </div>
 </div>
 
+<!-- THE ROWS BEHIND ONE FIGURE (30 Nov 2026). Every tile on Today opens this with the
+     exact rows that made its number, so the number can be counted by hand. Read only. -->
+<div class="modal-bg" id="modal-bbday" onclick="if(event.target===this)bbDayClose()">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title" id="bbday-title">The rows</div><div class="bbd-src" id="bbday-source"></div></div>
+      <button class="modal-close" onclick="bbDayClose()">×</button>
+    </div>
+    <div class="bbd-body" id="bbday-body" data-scroll></div>
+    <button class="ta-more" id="bbday-foot" type="button">Open</button>
+  </div>
+</div>
+
 <div class="modal-bg" id="modal-task">
   <div class="modal">
     <div class="modal-head"><div class="modal-title" id="t-modal-title">Add Task</div><button class="modal-close" onclick="closeModal('task')">×</button></div>
@@ -2511,12 +2539,15 @@ const USERS = { THULAIB: '1031', SHIARA: '1006', NIRVANA: '2222', TIANA: '1010',
 
 // ============ STATE ============
 const S = {
-  /* THREE STATES NOTHING FILLS ANY MORE. content_plans, smm_content and
-     smm_community stopped being loaded on 9 September 2026 with the pages that
-     read them. A handful of helpers that belonged to those pages still name
-     these, so they start as empty arrays rather than undefined and a stray
-     path renders nothing instead of throwing. */
-  content: [], community: [], contentPlans: [],
+  /* TWO STATES NOTHING FILLS ANY MORE. smm_content and smm_community stopped
+     being loaded on 9 September 2026 with the pages that read them. Helpers that
+     belonged to those pages still name them, so they start as empty arrays rather
+     than undefined and a stray path renders nothing instead of throwing.
+     `content` is one of them, and on 30 Nov 2026 it cost Today three of its four
+     tiles: they filtered `S.content` on `assigned_smm`, a column `content_plans`
+     has never had, on an array nothing had filled since September. Today reads
+     `planPosts` now, filled by loadPlanPosts() and scoped by client ownership. */
+  content: [], community: [], contentPlans: [], planPosts: [],
   clients: [],
   tasks: [],
   content: [],
@@ -2854,17 +2885,7 @@ const SOPS = [
 (function initLoginDate() {
   const el = document.getElementById('login-date');
   if (el) el.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  // Set sidebar date immediately
-  // Start clock immediately
-  function updateClock() {
-    const now = new Date();
-    const t = document.getElementById('sb-time');
-    if (t) t.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
-    const d = document.getElementById('sb-date');
-    if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  }
-  updateClock();
-  setInterval(updateClock, 1000);
+  /* The once-a-second clock went with the card it wrote into (30 Nov 2026). */
 })();
 
 /* ── THE SEAT SURVIVES A RELOAD, NEVER A RELAUNCH ──────────────────────────
@@ -2919,8 +2940,6 @@ function smmEnterApp(name, isFreshLogin) {
         .catch(function(e){ console.warn('SMM login log not written', e); });
   }
 
-  const sbd = document.getElementById('sb-date');
-  if (sbd) sbd.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const lbl = document.getElementById('sb-live-label');
   const userInfo = USER_ROLES[name];
   if (lbl) lbl.textContent = 'Live · ' + (userInfo ? userInfo.name : name);
@@ -3027,7 +3046,7 @@ async function init() {
   }
 
   // 3, Load remaining data in parallel
-  await Promise.all([loadTasks(), loadShoots(), loadEvents(), loadWeekPlan(), loadProduction()]);
+  await Promise.all([loadTasks(), loadShoots(), loadEvents(), loadWeekPlan(), loadPlanPosts(), loadProduction()]);
 
   // 4, Refresh all sidebar badges
   updateBadges();
@@ -3038,7 +3057,7 @@ async function init() {
   // 6, Refresh data periodically (bandwidth-safe: skip when tab is hidden)
   setInterval(async () => {
     if (document.hidden) return;
-    await Promise.all([loadClients(), loadTasks(), loadShoots(), loadEvents(), loadWeekPlan(), loadProduction()]);
+    await Promise.all([loadClients(), loadTasks(), loadShoots(), loadEvents(), loadWeekPlan(), loadPlanPosts(), loadProduction()]);
     updateBadges();
     // Re-render current page to reflect fresh data (preserve scroll position)
     if (S.currentPage) {
@@ -3139,18 +3158,24 @@ function populateCalFilterDropdowns() {
 }
 
 // ============ TODAY ============
+/* ONE GREETING, ONE DATE, BRITISH (30 Nov 2026, Thulaib). The page header is the
+   only place on Today that says the day or the name. It used to say it twice, in
+   two date formats, one of them American. */
+function todayHeaderLine() {
+  const now = new Date();
+  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const seat = currentSmmScope();
+  const who = (USER_ROLES[S.currentUser] || {}).name || (S.currentUser ? titleCase(S.currentUser) : '');
+  if (!seat) return date + (who ? ' \u00b7 ' + who : '') + ' \u00b7 every client';
+  /* the seat's OWN clients, the same list every personal count on this page uses */
+  const n = (typeof S_myClientIds !== 'undefined' && S_myClientIds) ? S_myClientIds.length : 0;
+  return date + (who ? ' \u00b7 ' + who : '') + ' \u00b7 ' + n + (n === 1 ? ' client' : ' clients');
+}
+
 function renderToday() {
   try { renderMeals(); } catch(e) { console.warn('[meals]', e && e.message); }
   const now = new Date();
-  const hour = now.getHours();
-  let greet = 'Good morning';
-  if (hour >= 12 && hour < 17) greet = 'Good afternoon';
-  else if (hour >= 17) greet = 'Good evening';
-  const userInfo = USER_ROLES[S.currentUser];
-  const displayName = userInfo ? userInfo.name : (S.currentUser ? titleCase(S.currentUser) : '');
-  const greetEl = document.getElementById('today-greeting'); if (greetEl) greetEl.textContent = greet + (displayName ? ', ' + displayName : '');
-  const dateEl  = document.getElementById('today-date');     if (dateEl)  dateEl.textContent  = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const subEl   = document.getElementById('today-sub');      if (subEl)   subEl.textContent   = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const subEl = document.getElementById('today-sub'); if (subEl) subEl.textContent = todayHeaderLine();
 
   // Week strip
   const strip = document.getElementById('week-strip');
@@ -3178,9 +3203,9 @@ function renderToday() {
     el.className = 'week-day' + (isToday ? ' today' : '');
     el.style.cssText = 'min-height:110px;display:flex;flex-direction:column;padding:10px';
     el.innerHTML = `
-      <div class="week-day-dow" style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:${isToday ? 'var(--cyan)' : 'var(--text3)'};text-transform:uppercase;margin-bottom:3px">${d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</div>
+      <div class="week-day-dow" style="font-size:9px;font-weight:700;letter-spacing:0.1em;color:${isToday ? 'var(--cyan)' : 'var(--text3)'};text-transform:uppercase;margin-bottom:3px">${d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}</div>
       <div class="week-day-num" style="font-size:18px;font-weight:700;color:${isToday ? 'var(--cyan)' : 'var(--text)'};margin-bottom:8px">${d.getDate()}</div>
-      ${shown.map(item => `<div style="font-size:9px;font-weight:600;color:${item.color};background:${item.color}18;padding:1px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(item.label.length > 14 ? item.label.slice(0,14)+'…' : item.label)}</div>`).join('')}
+      ${shown.map(item => `<div data-may-cut style="font-size:9px;font-weight:600;color:${item.color};background:${item.color}18;padding:1px 5px;border-radius:3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(item.label.length > 14 ? item.label.slice(0,14)+'…' : item.label)}</div>`).join('')}
       ${extra > 0 ? `<div style="font-size:9px;color:var(--text3);font-weight:600;margin-top:2px">+${extra} more</div>` : ''}
       ${allItems.length === 0 ? `<div style="font-size:10px;color:var(--text3);font-weight:300">·</div>` : ''}
     `;
@@ -3205,19 +3230,10 @@ function renderToday() {
   });
   updateEod();
 
-  // Stats, read the real content calendar (content_plans), not the near-empty pipeline
-  const todayStr = toDateStr(now);
-  const statPosts = document.getElementById('stat-posts');
-  if (statPosts) statPosts.textContent = (S.weekPlan || []).filter(r => r.status !== 'done' && smmPlanDate(r) === todayStr).length;
-  const statReview = document.getElementById('stat-review');
-  if (statReview) statReview.textContent = smmSittingWithClients().length;
-  const weekEnd = new Date(start); weekEnd.setDate(start.getDate() + 6);
-  const statShoots = document.getElementById('stat-shoots'); if (statShoots) statShoots.textContent = S.shoots.filter(s => {
-    if (!s.shoot_date) return false;
-    const sd = new Date(s.shoot_date);
-    return sd >= start && sd <= weekEnd;
-  }).length;
-  
+  /* THE HERO CARD IS GONE (30 Nov 2026, Thulaib). Its three numbers were a second
+     greeting away from a second copy of two tiles, and the third was not scoped to
+     the seat at all. Every figure on this page now comes from bbDayCounts(). */
+
   // Focus Panel
   renderFocusPanel();
   // Top 3
@@ -3246,30 +3262,63 @@ function renderTodayProduction() {
   host.innerHTML = html;
 }
 
+/* THE TWO PANELS THAT ADD UP (30 Nov 2026). Left: what is sitting with a client,
+   longest wait first. Right: which client is waiting, with the sum printed under it
+   so the person can see it is the same number as the tile above. It used to be three
+   cards, one of which printed "With Clients" a second time for a different figure,
+   and whose day count came out as about 20,800 because `updated_at` was never read. */
 function renderTodayActions() {
   const host = document.getElementById('today-actions');
   if (!host) return;
-  const today = toDateStr(new Date());
-  const d10 = s => (s || '').substring(0, 10);
-  const clientName = id => { const c = S.clients.find(x => x.id == id); return c ? c.name : ''; };
-  const dueTasks    = smmMyTasks().filter(t => !t.done && d10(t.due) === today);
-  const dueContent  = (S.weekPlan || []).filter(r => r.status !== 'done' && smmPlanDate(r) === today);
-  const sitting     = smmSittingWithClients();
-  function panel(title, count, rows, page) {
-    const cz = count === 0 ? ' zero' : '';
-    const body = rows.length ? '<div class="ta-list">' + rows.join('') + '</div>' : '<div class="ta-empty">All clear</div>';
-    return '<div class="ta-card"><div class="ta-head"><span class="ta-title">' + title + '</span><span class="ta-count' + cz + '">' + count + '</span></div>' + body + '<button class="ta-more" onclick="nav(\'' + page + '\')">Open →</button></div>';
+  const day = window.bbDay ? window.bbDay() : null;
+  if (!day) { host.innerHTML = ''; return; }
+  const sitting = day.sitting;
+
+  function card(title, count, body, foot) {
+    return '<div class="ta-card"><div class="ta-head"><span class="ta-title">' + title + '</span>' +
+      '<span class="ta-count' + (count === 0 ? ' zero' : '') + '">' + count + '</span></div>' +
+      body + (foot || '') + '</div>';
   }
-  const taskRows = dueTasks.slice(0, 4).map(t => '<div class="ta-row" onclick="nav(\'my-tasks\')"><span class="ta-main">' + escHtml(t.title || 'Task') + '</span>' + (t.client_id ? '<span class="ta-sub">' + escHtml(clientName(t.client_id)) + '</span>' : '') + '</div>');
-  const contentRows = dueContent.slice(0, 4).map(r => '<div class="ta-row" onclick="nav(\'weeklyplan\')"><span class="ta-main">' + escHtml(r.notes || 'Post') + '</span><span class="ta-sub">' + escHtml(r.client_name || '') + '</span></div>');
-  /* WHAT IS SITTING WITH HER CLIENTS. The one thing this page never showed.
-     30 videos were waiting on clients on 9 September and the person who owns
-     the relationship had no surface that said so. */
-  const sitRows = sitting.slice(0, 4).map(x => '<div class="ta-row" onclick="nav(\'' + (x.kind === 'video' ? 'video-hub' : 'graphic-hub') + '\')"><span class="ta-main">' + escHtml(x.client) + ' · ' + escHtml(x.title) + '</span><span class="ta-sub">' + x.days + 'd</span></div>');
-  host.innerHTML =
-    panel('Due Today', dueTasks.length, taskRows, 'my-tasks') +
-    panel('Posts Today', dueContent.length, contentRows, 'weeklyplan') +
-    panel('With Clients', sitting.length, sitRows, 'video-hub');
+
+  /* LEFT: longest wait first, the five worst, then how many are behind them */
+  let left;
+  if (!sitting.length) {
+    left = card('Sitting with a client', 0, '<div class="ta-empty">Nothing is waiting on a client. Clear.</div>');
+  } else {
+    const rows = sitting.slice(0, 5).map(x =>
+      '<div class="ta-row" onclick="nav(\'' + (x.kind === 'video' ? 'video-hub' : 'graphic-hub') + '\')">' +
+      '<span class="ta-main">' + escHtml(x.title) + '<span class="ta-why"> ' + escHtml(x.client) + ' · ' + escHtml(String(x.stage || '').replace(/_/g, ' ')) + '</span></span>' +
+      '<span class="ta-sub">' + x.days + ' days</span></div>').join('');
+    left = card('Sitting with a client', sitting.length,
+      '<div class="ta-list">' + rows + '</div>',
+      '<button class="ta-more" onclick="bbDayOpen(\'sitting\')">' +
+        (sitting.length > 5 ? 'Open all ' + sitting.length + ', longest wait first' : 'Open the rows behind this number') + '</button>');
+  }
+
+  /* RIGHT: per client, and the sum said out loud */
+  let right;
+  if (!sitting.length) {
+    right = card('Which client is waiting', 0, '<div class="ta-empty">No client is waiting on you today.</div>');
+  } else {
+    const per = {};
+    sitting.forEach(x => {
+      const k = String(x.clientId);
+      if (!per[k]) per[k] = { id: x.clientId, name: x.client, n: 0, worst: 0 };
+      per[k].n++;
+      if (x.days > per[k].worst) per[k].worst = x.days;
+    });
+    const list = Object.keys(per).map(k => per[k]).sort((a2, b2) => b2.n - a2.n);
+    const rows = list.map(c =>
+      '<div class="ta-row" onclick="openClientProfile(' + c.id + ')">' +
+      '<span class="ta-main">' + escHtml(c.name) + '<span class="ta-why"> longest wait ' + c.worst + ' days</span></span>' +
+      '<span class="ta-sub">' + c.n + '</span></div>').join('');
+    /* the sum in words, so the two numbers can never quietly disagree */
+    const sum = list.map(c => c.n).join(' plus ') + ' is ' + sitting.length + ', the With a client figure above';
+    right = card('Which client is waiting', sitting.length,
+      '<div class="ta-list">' + rows + '</div>',
+      '<div class="ta-sum">' + escHtml(sum) + '</div>');
+  }
+  host.innerHTML = left + right;
 }
 
 function updateEod() {
@@ -3718,7 +3767,7 @@ var S_myClientIds = [];
 async function setViewMode(m){
   try{ localStorage.setItem('smm-view-'+(S.currentUser||''), m==='mine'?'mine':'all'); }catch(e){}
   await loadClients();
-  await Promise.all([loadTasks(),loadShoots(),loadWeekPlan()]);
+  await Promise.all([loadTasks(),loadShoots(),loadWeekPlan(),loadPlanPosts()]);
   BBD_ROWS=[]; BBD_PERIODS=[];
   nav(S.currentPage||'today');
 }
@@ -4069,7 +4118,7 @@ function renderClientTasks(id) {
 
 function renderTaskRow(t) {
   const overdue = !t.done && t.due && new Date(t.due) < new Date() && new Date(t.due).toDateString() !== new Date().toDateString();
-  const dueStr = t.due ? new Date(t.due).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const dueStr = t.due ? new Date(t.due).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
   const aLow = String(t.assign || '').toLowerCase();
   const avClass = aLow === 'th' ? 'av-t' : aLow === 'sh' ? 'av-s' : 'av-k';
   const priorityClass = t.priority === 'HIGH' ? 'tag-high' : t.priority === 'MEDIUM' ? 'tag-medium' : 'tag-low';
@@ -4097,7 +4146,7 @@ function renderClientShoots(id) {
   const list = document.getElementById('cp-shoots-list');
   if (!shoots.length) { list.innerHTML = '<div class="loading-row">No shoots scheduled for this client.</div>'; return; }
   list.innerHTML = shoots.map(s => {
-    const d = s.shoot_date ? new Date(s.shoot_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'TBD';
+    const d = s.shoot_date ? new Date(s.shoot_date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : 'TBD';
     const statusClass = s.status === 'delivered' ? 'pill-g' : s.status === 'shot' ? 'pill-o' : s.status === 'scheduled' ? 'pill-c' : 'pill-pu';
     return `<div class="card" style="margin-bottom:8px">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -4456,7 +4505,7 @@ function buildContentCard(item) {
   const typeClass = 'type-' + (item.content_type || 'post');
   const statusLbl = CONTENT_STAGE_LABELS[item.status] || item.status?.toUpperCase() || '·';
   const stageColor = CONTENT_STAGE_COLORS[item.status] || 'var(--text2)';
-  const dateStr = item.scheduled_date ? new Date(item.scheduled_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '·';
+  const dateStr = item.scheduled_date ? new Date(item.scheduled_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '·';
   card.innerHTML = `
     <div class="card-status-header">
       <span style="color:${stageColor};font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em">${statusLbl}</span>
@@ -6588,27 +6637,90 @@ async function loadWeekPlan(){
     const r=await q; S.weekPlan=(r.data||[]).filter(x=>x.task_type!=='lunch'&&!/^lock_/.test(x.task_type||''));   /* lunch and the team slots are never posts (24 Oct) */
   }catch(e){ S.weekPlan=[]; }
 }
-/* Videos and graphics that have sat with one of HER clients for over a week.
-   Reads the production mirrors already loaded, scoped to the personal client
-   list, so the other seat's clients never appear. Masters see everyone. */
+/* THE POSTING PLAN, SCOPED BY WHO OWNS THE CLIENT (30 Nov 2026). `content_plans`
+   has no `assigned_smm` column, so the old filter `x.assigned_smm === scope` matched
+   nothing and three tiles on Today read zero on every seat. (`S.content`, which that
+   filter was applied to, is an array that is declared and never filled, so it read
+   zero twice over.) Content is scoped the way tasks already are: through the client.
+   Every unposted row, past dates included, because a post past its date is the whole
+   point. 46 rows in the table today, so one read is the whole table. */
+async function loadPlanPosts(){
+  if(!sb){ S.planPosts=S.planPosts||[]; return; }
+  try{
+    const r=await sb.from('content_plans').select('id,client_id,title,type,scheduled_date,status,posted').eq('posted',false).order('scheduled_date',{ascending:true}).limit(1000);
+    if(r.error) throw r.error;
+    S.planPosts=r.data||[];
+  }catch(e){ console.warn('[planPosts]', e && e.message); S.planPosts=S.planPosts||[]; }
+}
+/* the seat's own posting-plan rows, by client ownership. Masters see every row. */
+function smmMyPlanPosts(){
+  const all=S.planPosts||[];
+  if(!currentSmmScope()) return all;
+  const mine=new Set((typeof S_myClientIds!=='undefined'?(S_myClientIds||[]):[]).map(String));
+  return all.filter(r=>r.client_id!=null&&mine.has(String(r.client_id)));
+}
+/* WHAT SITS WITH A CLIENT. Videos and graphics at a client stage that have not
+   moved for over two days, on the seat's own clients, client work only.
+   Rewritten 30 Nov 2026. Three faults were in the old one:
+     1. `updated_at` was never read from the database (it is in neither V_COLS nor
+        G_COLS), so `new Date(v.updated_at||0)` was 1970, the `if (t > cutoff)`
+        test never fired and the wait filter did nothing at all. The rows printed
+        a wait of about 20,800 days.
+     2. The cutoff was a week. The screen says over two days, so it is two days.
+     3. An internal client (Business Booster) counted as client work.
+   Masters see every seat. Churned clients never appear. */
 function smmSittingWithClients(){
   const mine=(typeof S_myClientIds!=='undefined'&&S_myClientIds.length)?S_myClientIds:null;
-  const cutoff=Date.now()-7*864e5; const out=[];
+  const cutoff=Date.now()-2*864e5; const out=[];
   const name=id=>(typeof anyClientName==='function'&&anyClientName(id))||('Client '+id);
-  const churned=new Set((S.clients||[]).filter(c=>c.status==='ended'||c.status==='churned').map(c=>c.id));
-  (S.videoProd||[]).forEach(v=>{ if(v.is_archived) return; if(['client_review','client_changes'].indexOf(v.current_stage)<0) return; if(mine&&mine.indexOf(v.client_id)<0) return; if(churned.has(v.client_id)) return; const t=new Date(v.updated_at||0).getTime(); if(t>cutoff) return; out.push({kind:'video',client:name(v.client_id),title:v.title||'Untitled',days:Math.floor((Date.now()-t)/864e5)}); });
-  (S.graphicProd||[]).forEach(g=>{ if(g.is_archived) return; if(['sent_to_client','client_changes'].indexOf(g.current_stage)<0) return; if(mine&&mine.indexOf(g.client_id)<0) return; if(churned.has(g.client_id)) return; const t=new Date(g.updated_at||0).getTime(); if(t>cutoff) return; out.push({kind:'graphic',client:name(g.client_id),title:g.title||'Untitled',days:Math.floor((Date.now()-t)/864e5)}); });
+  const skip=new Set((S.clients||[]).filter(c=>c.status==='ended'||c.status==='churned'||c.status==='internal').map(c=>c.id));
+  function take(kind,row,stages){
+    if(row.is_archived) return;
+    if(stages.indexOf(row.current_stage)<0) return;
+    if(mine&&mine.indexOf(row.client_id)<0) return;
+    if(skip.has(row.client_id)) return;
+    const when=row.updated_at||row.created_at;
+    const t=when?new Date(when).getTime():0;
+    if(!t) return;                 /* no date means no honest wait, so it is not counted */
+    if(t>cutoff) return;           /* moved in the last two days */
+    out.push({kind:kind,id:row.id,clientId:row.client_id,client:name(row.client_id),
+              title:row.title||'Untitled',stage:row.current_stage,
+              days:Math.floor((Date.now()-t)/864e5)});
+  }
+  (S.videoProd||[]).forEach(v=>take('video',v,['client_review','client_changes']));
+  (S.graphicProd||[]).forEach(g=>take('graphic',g,['sent_to_client','client_changes']));
   return out.sort((a,b)=>b.days-a.days);
+}
+/* READ EVERY ROW, NEVER THE FIRST THOUSAND (30 Nov 2026). PostgREST answers an
+   unranged select with at most 1,000 rows and says nothing about the rest, so the
+   graphic board was short by 184 of its 1,184 projects and a designer's work was
+   simply invisible. Pages in 1,000s on the primary key until a page comes back
+   short. Returns the same { data, error } shape the client does. */
+async function sbPageAll(table, cols, pageSize) {
+  const size = pageSize || 1000;
+  let all = [], from = 0;
+  for (let guard = 0; guard < 50; guard++) {
+    const r = await sb.from(table).select(cols).order('id', { ascending: true }).range(from, from + size - 1);
+    if (r.error) return { data: all.length ? all : null, error: r.error };
+    const got = r.data || [];
+    all = all.concat(got);
+    if (got.length < size) return { data: all, error: null };
+    from += size;
+  }
+  console.warn('[sbPageAll] stopped at the guard on ' + table + ' after ' + all.length + ' rows');
+  return { data: all, error: null };
 }
 async function loadProduction() {
   if (!sb) return;
   try {
     // Explicit columns, never pull graphic_projects.image_url (base64 blobs) into the SMM board; it's not displayed and kills load speed
-    const G_COLS = 'id,title,client_id,client_name,current_stage,priority,deadline,assigned_designer,assigned_designer_id,type,target_month,target_year,is_archived,created_at';
-    const V_COLS = 'id,title,client_id,current_stage,priority,deadline,assigned_editor_id,target_month,target_year,is_archived,created_at';
+    /* `updated_at` added 30 Nov 2026. Without it every wait on this board was read
+       from 1970, so "sitting with a client for N days" was never true. */
+    const G_COLS = 'id,title,client_id,client_name,current_stage,priority,deadline,assigned_designer,assigned_designer_id,type,target_month,target_year,is_archived,created_at,updated_at';
+    const V_COLS = 'id,title,client_id,current_stage,priority,deadline,assigned_editor_id,target_month,target_year,is_archived,created_at,updated_at';
     const [v, g, tm] = await Promise.all([
-      sb.from('video_projects').select(V_COLS),
-      sb.from('graphic_projects').select(G_COLS),
+      sbPageAll('video_projects', V_COLS),
+      sbPageAll('graphic_projects', G_COLS),
       sb.from('team_members').select('id,name')
     ]);
     S.videoProd = (v.data || []).filter(p => !p.is_archived);
@@ -6767,7 +6879,7 @@ function prodCard(p, kind) {
   const meta = [
     who ? '<span>' + escHtml(who) + '</span>' : '',
     (p.priority && p.priority !== 'normal') ? '<span class="prod-prio">' + escHtml(p.priority) + '</span>' : '',
-    p.deadline ? '<span class="' + (overdue ? 'prod-od' : '') + '">' + (overdue ? 'overdue · ' : '') + dl.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span>' : ''
+    p.deadline ? '<span class="' + (overdue ? 'prod-od' : '') + '">' + (overdue ? 'overdue · ' : '') + dl.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</span>' : ''
   ].filter(Boolean).join('');
   return '<div class="prod-card"><div class="prod-card-client">' + escHtml(clientName) + '</div><div class="prod-card-title">' + escHtml(p.title || 'Untitled') + '</div>' + (meta ? '<div class="prod-card-meta">' + meta + '</div>' : '') + '</div>';
 }
@@ -8513,50 +8625,47 @@ function updateSmmAgentsBadge(count) {
   'use strict';
 
   // ── AGENT 1 HELPER: renderFocusPanel ──────────────────────
+  /* TODAY'S FOCUS: THE POSTING PLAN, SCOPED BY WHO OWNS THE CLIENT (30 Nov 2026).
+     This panel used to read `S.content`, an array declared on line 2512 and never
+     filled from any table, through a filter on `assigned_smm`, a column that
+     `content_plans` does not have. So it was empty on every seat on every day since
+     it shipped, and the emptiness looked like good news.
+     It now reads `smmMyPlanPosts()`: unposted posting-plan rows on the seat's own
+     clients. Each card opens that client, where the month's plan can be moved. */
   window.renderFocusPanel = function () {
     var el = document.getElementById('focus-panel');
     var titleEl = document.getElementById('focus-title');
     if (!el) return;
-    var scope = currentSmmScope();
     var today = toDateStr(new Date());
-
-    var todayContent = S.content.filter(function (c) {
-      return c.scheduled_date === today && c.status !== 'posted';
-    });
-    var overdue = S.content.filter(function (c) {
-      return c.scheduled_date && c.scheduled_date < today && c.status !== 'posted';
-    });
-    var pendingApproval = S.content.filter(function (c) {
-      return c.status === 'client-approval' || c.status === 'send-client';
-    });
+    var d10 = function (v) { return (v || '').substring(0, 10); };
+    var rows = (typeof smmMyPlanPosts === 'function') ? smmMyPlanPosts() : [];
 
     var items = [];
-    overdue.forEach(function (c) {
-      var cl = c.client_id ? S.clients.find(function (x) { return x.id == c.client_id; }) : null;
-      items.push({ icon: '', label: (cl ? escHtml(cl.name) + ', ' : '') + escHtml(c.title), sub: 'Overdue · was scheduled ' + c.scheduled_date, color: '#F87171' });
-    });
-    todayContent.forEach(function (c) {
-      var cl = c.client_id ? S.clients.find(function (x) { return x.id == c.client_id; }) : null;
-      items.push({ icon: '', label: (cl ? escHtml(cl.name) + ', ' : '') + escHtml(c.title), sub: 'Post today · ' + (c.status || 'brief'), color: '#00E5FF' });
-    });
-    pendingApproval.slice(0, 3).forEach(function (c) {
-      var cl = c.client_id ? S.clients.find(function (x) { return x.id == c.client_id; }) : null;
-      items.push({ icon: '⏳', label: (cl ? escHtml(cl.name) + ', ' : '') + escHtml(c.title), sub: 'Waiting client approval', color: '#FBBF24' });
-    });
+    rows.filter(function (c) { return c.scheduled_date && d10(c.scheduled_date) < today; })
+      .forEach(function (c) {
+        items.push({ id: c.client_id, label: c.title || 'Post',
+                     sub: (bbClientOf(c.client_id) || 'No client') + ' · was planned for ' + bbDayLabel(c.scheduled_date),
+                     color: 'var(--red)' });
+      });
+    rows.filter(function (c) { return d10(c.scheduled_date) === today; })
+      .forEach(function (c) {
+        items.push({ id: c.client_id, label: c.title || 'Post',
+                     sub: (bbClientOf(c.client_id) || 'No client') + ' · planned for today',
+                     color: 'var(--cyan)' });
+      });
 
     if (!items.length) {
       if (titleEl) titleEl.style.display = 'none';
       el.innerHTML = '';
       return;
     }
-    if (titleEl) titleEl.style.display = '';
-    el.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px">' +
-      items.map(function (item) {
-        return '<div style="background:' + item.color + '14;border:1px solid ' + item.color + '33;border-radius:10px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px;min-width:200px;flex:1">' +
-          '<span style="font-size:14px;flex-shrink:0;margin-top:1px">' + item.icon + '</span>' +
-          '<div><div style="font-size:11px;font-weight:700;color:#fff;line-height:1.3">' + item.label + '</div>' +
-          '<div style="font-size:10px;color:var(--text3);margin-top:2px">' + item.sub + '</div></div></div>';
-      }).join('') +
+    if (titleEl) { titleEl.style.display = ''; titleEl.textContent = 'The posting plan needs you'; }
+    el.innerHTML = '<div class="fp-wrap">' + items.slice(0, 8).map(function (item) {
+      return '<button type="button" class="fp-card" style="--fp:' + item.color + '" onclick="openClientProfile(' + item.id + ')">' +
+        '<span class="fp-label">' + escHtml(item.label) + '</span>' +
+        '<span class="fp-sub">' + escHtml(item.sub) + '</span></button>';
+    }).join('') +
+    (items.length > 8 ? '<div class="fp-more">and ' + (items.length - 8) + ' more on the clients page</div>' : '') +
     '</div>';
   };
 
@@ -8583,63 +8692,76 @@ function updateSmmAgentsBadge(count) {
     '</div>';
   };
 
-  // ── AGENT 1 HELPER: renderClientsNeedingAttention ─────────
+  /* CLIENTS NEEDING ATTENTION, rebuilt 30 November 2026.
+
+     What it was: every client in the agency, shown to every seat. Nirvana opened
+     Today and read BELLVANTAGE, BS WITH LEON, CEYLON CARRIER TRAVELS and CHERRY
+     KITCHEN, none of them hers, under a header that had just told her she has six
+     clients. Each line said "0/12 posts planned this month", and every client said
+     zero: the count came from `S.contentPlans`, which `loadClientPlans()` fills with
+     FUTURE unposted rows only, so a client whose month is already posted read 0.
+     The approval line counted `S.content`, the array nothing has filled since
+     September.
+
+     What it is: your clients, and the one thing that can be counted from what this
+     page has actually read, the posting-plan rows that are past the date they were
+     planned for. Same source as the What needs you now line above, so the two agree. */
   window.renderClientsNeedingAttention = function () {
     var el = document.getElementById('cna-list');
     if (!el) return;
-    var now = new Date();
-    var curMonth = now.getMonth() + 1, curYear = now.getFullYear();
-    var today = toDateStr(now);
-    var issues = [];
-
-    S.clients.forEach(function (client) {
-      var plans = (S.contentPlans || []).filter(function (p) { return p.client_id == client.id && p.month === curMonth && p.year === curYear; });
-      var target = client.monthly_posts || 0;
-      var planned = plans.length;
-      var overdue = plans.filter(function (p) { return p.scheduled_date && p.scheduled_date.substring(0, 10) < today && !p.posted; });
-      var pendingApproval = (S.content || []).filter(function (c) { return c.client_id == client.id && (c.status === 'client-approval' || c.status === 'send-client'); });
-
-      if (overdue.length) {
-        issues.push({ client: client.name, reason: overdue.length + ' overdue post' + (overdue.length > 1 ? 's' : ''), color: '#F87171', icon: '', sort: overdue.length * -1 });
-      } else if (pendingApproval.length) {
-        issues.push({ client: client.name, reason: pendingApproval.length + ' awaiting approval', color: '#FBBF24', icon: '⏳', sort: 100 });
-      } else if (target > 0 && planned < target) {
-        issues.push({ client: client.name, reason: planned + '/' + target + ' posts planned this month', color: '#FB923C', icon: '', sort: 200 + (planned / target) });
-      }
+    var today = toDateStr(new Date());
+    var rows = (typeof smmMyPlanPosts === 'function') ? smmMyPlanPosts() : [];
+    var by = {};
+    rows.forEach(function (p) {
+      var d = (p.scheduled_date || '').substring(0, 10);
+      if (!d || d >= today) return;
+      var k = p.client_id;
+      if (!by[k]) by[k] = { name: bbClientOf(k) || 'No client', id: k, n: 0, oldest: d };
+      by[k].n++;
+      if (d < by[k].oldest) by[k].oldest = d;
     });
-    issues.sort(function (a, b) { return a.sort - b.sort; });
+    var issues = Object.keys(by).map(function (k) { return by[k]; })
+      .sort(function (a, b) { return b.n - a.n; });
 
     if (!issues.length) {
-      el.innerHTML = '<div style="text-align:center;padding:16px 0;font-size:11px;color:var(--text3)">All clients on track this month</div>';
+      /* name the source in the empty line. `content_plans` holds 46 rows in all and
+         7 of them are past their date, every one on AUTO MUSEUM, churned, from July.
+         So this reads empty on every seat today, and the line has to say what it
+         looked at rather than imply the plan was checked and passed. */
+      el.innerHTML = '<div class="cna-ok">No post on your clients is past the date it was planned for.</div>';
       return;
     }
-    el.innerHTML = issues.slice(0, 6).map(function (item) {
-      return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">' +
-        '<span style="font-size:13px">' + item.icon + '</span>' +
-        '<div style="flex:1;min-width:0">' +
-          '<div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escHtml(item.client) + '</div>' +
-          '<div style="font-size:11px;color:' + item.color + '">' + item.reason + '</div>' +
-        '</div></div>';
-    }).join('') + (issues.length > 6 ? '<div style="font-size:11px;color:var(--text3);text-align:center;padding-top:6px">+' + (issues.length - 6) + ' more behind</div>' : '');
+    el.innerHTML = issues.slice(0, 6).map(function (it) {
+      return '<button type="button" class="cna-row" onclick="openClientProfile(' + it.id + ')">' +
+        '<span class="cna-txt"><span class="cna-name">' + escHtml(it.name) + '</span>' +
+        '<span class="cna-why">' + it.n + ' post' + (it.n === 1 ? '' : 's') +
+        ' past the date it was planned for, oldest ' + bbDayLabel(it.oldest) + '</span></span>' +
+        '<span class="cna-n">' + it.n + '</span></button>';
+    }).join('') +
+    (issues.length > 6 ? '<div class="cna-ok">and ' + (issues.length - 6) + ' more</div>' : '');
   };
 
-  // ── AGENT 1: MORNING BRIEF (renderIntel), console version 7 Oct 2026 ──────────────
-  /* Thulaib asked for the CC front door "for SMMs also". Ported from the Command Centre console
-     (@@BBCC_BRIEF@@): a greeting, four figures as a big number beside a small unit, one list of what
-     needs her today with a tap target on every line, and Play brief through the browser's own voice.
-     Lines come from two places: what this app already loads (posts, approvals, shoots) and the
-     server brief built at 06:45 Colombo (bb_brief: tasks overdue, videos with a client over two days),
-     which this app could not see before. No uppercase label, no emoji, no new font. */
-  var _bbBrief = { key: null, row: null, loading: false };
-  function colomboDay() { var d = new Date(Date.now() + 5.5 * 3600000); return d.toISOString().slice(0, 10); }
-  function loadServerBrief(seat) {
-    var key = seat + '|' + colomboDay();
-    if (_bbBrief.key === key || _bbBrief.loading || !sb) return;
-    _bbBrief.loading = true;
-    sb.from('bb_brief').select('lines,spoken,counts,built_at').eq('day', colomboDay()).eq('person_name', seat).maybeSingle()
-      .then(function (r) { _bbBrief.key = key; _bbBrief.row = (r && r.data) || null; _bbBrief.loading = false; window.renderIntel(); },
-            function () { _bbBrief.key = key; _bbBrief.loading = false; });
-  }
+  // ── THE DAY (renderIntel), rebuilt 30 November 2026 ─────────────────────
+  /* What it was: a greeting and a date, printed again under the page header that already
+     said both, over four tiles of which three were hard zero on every seat because the
+     filter behind them (`x.assigned_smm === scope` on `S.content`) matched a column that
+     does not exist on an array that is never filled. Thulaib's words: "On top also it says
+     good morning Nirvana. On the bottom also it says good morning Nirvana."
+
+     What it is: four figures, each naming the ONE source it counts underneath it, each a
+     button that opens the exact rows that made it so the person can count them. Then the
+     three worst things, worst first, each routing to the page that fixes it.
+
+     The rule this screen is built on: a figure that cannot be opened and counted does not
+     go on the screen. So the posting-plan count is not a tile, because `content_plans` has
+     no page in this app to open; it shows as a line in What needs you now, which routes to
+     the client whose plan it is on. The spoken brief now says the lines that are on screen
+     and nothing else, instead of server counts the screen could not show.
+
+     The server brief (`bb_brief`) is deliberately NOT read here any more. It counts by
+     `tasks.assign`, which is free text, so its 12 overdue for Nirvana named five clients
+     that belong to other seats. Every count here goes through client ownership, the same
+     way `smmMyTasks()` already does. */
   var BRIEF_JOKE = /bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|ralph|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
   function briefVoice() {
     if (!('speechSynthesis' in window)) return null;
@@ -8660,71 +8782,296 @@ function updateSmmAgentsBadge(count) {
   };
   if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {} }
 
+  /* ONE COUNT, ONE LIST. Every figure on Today comes from here, and the drawer that
+     opens when a tile is pressed reads the same arrays, so a number and the rows
+     behind it cannot drift apart. */
+  window.bbDay = function () {
+    var now = new Date();
+    var today = toDateStr(now);
+    var d10 = function (v) { return (v || '').substring(0, 10); };
+    var seat = currentSmmScope();
+    var me = (S.currentUser || '').toUpperCase();
+
+    /* LATE: the seat's own task book, not ticked, due before today. The same rows
+       My Tasks shows, filtered on the due date and nothing else. */
+    var late = smmMyTasks().filter(function (t) { return !t.done && t.due && d10(t.due) < today; })
+      .sort(function (a, b) { return d10(a.due) < d10(b.due) ? -1 : 1; });
+
+    /* GOES LIVE TODAY: the weekly plan the team actually keeps, today's column. */
+    var live = (S.weekPlan || []).filter(function (r) { return r.status !== 'done' && smmPlanDate(r) === today; });
+
+    /* WITH A CLIENT: the video and graphic boards, client work only, over two days. */
+    var sitting = smmSittingWithClients();
+
+    /* YOUR DAY: the seven pillar rows below, read, never written. */
+    var set = pillarSetFor(me);
+    var state = (typeof PILLAR_STATE === 'object' && PILLAR_STATE && PILLAR_STATE[me]) || {};
+    var pillars = set ? set.items.map(function (it) {
+      return { time: it.time, label: it.label, sub: it.sub, done: state[it.key] === true };
+    }) : [];
+    var hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    var pillarsPast = pillars.filter(function (p) { return !p.done && p.time <= hhmm; });
+
+    /* SHOOTS THIS WEEK, scoped to the seat through the client (30 Nov 2026). It used
+       to count every shoot in the company on a personal screen. */
+    var mon = new Date(now); var dow = mon.getDay();
+    mon.setDate(mon.getDate() - (dow === 0 ? 6 : dow - 1));
+    var monStr = toDateStr(mon);
+    var sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    var sunStr = toDateStr(sun);
+    var mineIds = (typeof S_myClientIds !== 'undefined' && S_myClientIds) ? S_myClientIds.map(String) : [];
+    var shoots = (S.shoots || []).filter(function (sh) {
+      if (!sh.shoot_date) return false;
+      var d = d10(sh.shoot_date);
+      if (d < monStr || d > sunStr) return false;
+      if (sh.stage === 'Shot') return false;
+      if (seat && mineIds.indexOf(String(sh.client_id)) < 0) return false;
+      return true;
+    });
+
+    /* THE POSTING PLAN past its date, scoped by client ownership. */
+    var planLate = smmMyPlanPosts().filter(function (r) { return r.scheduled_date && d10(r.scheduled_date) < today; });
+
+    return { now: now, today: today, seat: seat, me: me, late: late, live: live,
+             sitting: sitting, pillars: pillars, pillarsPast: pillarsPast,
+             shoots: shoots, planLate: planLate };
+  };
+
+  function bbClientOf(id) {
+    var c = id != null ? (S.clients || []).find(function (x) { return x.id == id; }) : null;
+    return c ? c.name : '';
+  }
+  function bbPlural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function bbDayLabel(v) {
+    if (!v) return '';
+    var d = new Date(String(v).substring(0, 10) + 'T00:00:00');
+    if (isNaN(d)) return String(v).substring(0, 10);
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+  /* how many days before today a date is, 0 when it is today or later */
+  function bbDaysPast(v) {
+    if (!v) return 0;
+    var d = new Date(String(v).substring(0, 10) + 'T00:00:00');
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var n = Math.round((t - d) / 864e5);
+    return n > 0 ? n : 0;
+  }
+  /* clients ranked by how many of a list they hold, biggest first */
+  function bbByClient(rows, idOf) {
+    var map = {};
+    rows.forEach(function (r) {
+      var id = idOf(r);
+      var k = String(id);
+      if (!map[k]) map[k] = { id: id, name: bbClientOf(id) || 'No client', n: 0, worst: 0 };
+      map[k].n++;
+      if (r.days != null && r.days > map[k].worst) map[k].worst = r.days;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.n - a.n; });
+  }
+
+  /* WHAT NEEDS YOU NOW. Candidates in order of how much damage they do, worst first,
+     and only the ones that are real today. Three at most, because a list of ten is a
+     list nobody reads. */
+  function bbNeedsYou(day) {
+    var out = [];
+    if (day.late.length) {
+      var lc = bbByClient(day.late, function (t) { return t.client_id; });
+      out.push({ rank: 1, tone: 'bad', go: function () { nav('my-tasks'); },
+        text: bbPlural(day.late.length, 'of your tasks is', 'of your tasks are') + ' past their due date',
+        detail: lc.slice(0, 2).map(function (c) { return c.name + ' ' + c.n; }).join(' · ') +
+                (lc.length > 2 ? ' · and ' + (lc.length - 2) + ' more' : '') +
+                (day.late[0] && day.late[0].due ? ' · oldest ' + bbDaysPast(day.late[0].due) + ' days past' : '') });
+    }
+    if (day.sitting.length) {
+      var kinds = day.sitting.filter(function (x) { return x.kind === 'video'; }).length;
+      var page = kinds >= day.sitting.length - kinds ? 'video-hub' : 'graphic-hub';
+      var sc = bbByClient(day.sitting, function (x) { return x.clientId; });
+      out.push({ rank: 2, tone: 'bad', go: function () { nav(page); },
+        text: bbPlural(day.sitting.length, 'piece of work is', 'pieces of work are') + ' waiting on a client reply',
+        detail: sc.slice(0, 3).map(function (c) { return c.name + ' ' + c.n; }).join(' · ') +
+                ' · longest ' + day.sitting[0].days + ' days' });
+    }
+    if (day.planLate.length) {
+      var pc = bbByClient(day.planLate, function (r) { return r.client_id; });
+      out.push({ rank: 3, tone: 'bad', go: function () { nav('clients'); },
+        text: bbPlural(day.planLate.length, 'post sits', 'posts sit') + ' past the date it was planned for',
+        detail: pc.slice(0, 3).map(function (c) { return c.name + ' ' + c.n; }).join(' · ') + ' · open the client to move them' });
+    }
+    if (day.pillarsPast.length) {
+      out.push({ rank: 4, tone: 'warn', go: function () { bbGoPillars(); },
+        text: bbPlural(day.pillarsPast.length, 'of your seven rounds is', 'of your seven rounds are') + ' past its time and not ticked',
+        detail: day.pillarsPast.slice(0, 3).map(function (p) { return p.time + ' ' + p.label; }).join(' · ') });
+    }
+    if (day.live.length) {
+      out.push({ rank: 5, tone: 'ok', go: function () { nav('weeklyplan'); },
+        text: bbPlural(day.live.length, 'post goes', 'posts go') + ' live today',
+        detail: day.live.slice(0, 3).map(function (r) { return (r.client_name || 'General') + (r.notes ? ', ' + r.notes : ''); }).join(' · ') });
+    }
+    if (day.shoots.length) {
+      out.push({ rank: 6, tone: 'ok', go: function () { nav('shoot-pipeline'); },
+        text: bbPlural(day.shoots.length, 'shoot is', 'shoots are') + ' booked this week',
+        detail: day.shoots.slice(0, 3).map(function (sh) { return (bbClientOf(sh.client_id) || 'Client') + ' on ' + bbDayLabel(sh.shoot_date); }).join(' · ') });
+    }
+    return out.sort(function (a, b) { return a.rank - b.rank; }).slice(0, 3);
+  }
+
+  /* the seven rows live further down Today, so this scrolls to them rather than
+     pretending to be a page of their own */
+  window.bbGoPillars = function () {
+    var wrap = document.getElementById('pillars-wrap');
+    if (!wrap) { nav('today'); return; }
+    if (S.currentPage !== 'today') nav('today');
+    try { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { wrap.scrollIntoView(); }
+  };
+
+  /* ONE DRAWER, THE ROWS BEHIND ONE FIGURE. Pressing a tile opens the rows that made
+     its number, so the number can be counted by hand. Nothing here writes. */
+  var BBD = {};
+  BBD.late = {
+    title: 'Past their due date',
+    source: 'Your task book. Every task on your clients that is not ticked and whose due date has gone.',
+    rows: function (d) {
+      return d.late.map(function (t) {
+        return { main: t.title || 'Task', sub: bbClientOf(t.client_id),
+                 right: bbDaysPast(t.due) + ' days past', go: "nav('my-tasks')" };
+      });
+    },
+    foot: 'Open My Tasks',
+    go: "nav('my-tasks')"
+  };
+  BBD.live = {
+    title: 'Goes live today',
+    source: 'The weekly plan. Your own rows on today’s column that are not marked done.',
+    rows: function (d) {
+      return d.live.map(function (r) {
+        return { main: r.notes || 'Post', sub: r.client_name || 'General',
+                 right: r.status || 'planned', go: "nav('weeklyplan')" };
+      });
+    },
+    foot: 'Open the weekly plan',
+    go: "nav('weeklyplan')"
+  };
+  BBD.sitting = {
+    title: 'Sitting with a client',
+    source: 'The video and graphic boards. Client work only, at a client stage, not moved for over two days.',
+    rows: function (d) {
+      return d.sitting.map(function (x) {
+        return { main: x.title, sub: x.client + ' · ' + (x.kind === 'video' ? 'video' : 'graphic') + ' · ' + String(x.stage || '').replace(/_/g, ' '),
+                 right: x.days + ' days', go: "nav('" + (x.kind === 'video' ? 'video-hub' : 'graphic-hub') + "')" };
+      });
+    },
+    /* the list mixes the two boards, so the button names the one it opens */
+    foot: function (d) {
+      var g = d.sitting.filter(function (x) { return x.kind === 'graphic'; }).length;
+      if (g && g === d.sitting.length) return 'Open the graphic board';
+      return 'Open the video board';
+    },
+    go: function (d) {
+      var g = d.sitting.filter(function (x) { return x.kind === 'graphic'; }).length;
+      return (g && g === d.sitting.length) ? "nav('graphic-hub')" : "nav('video-hub')";
+    }
+  };
+  BBD.pillars = {
+    title: 'Your day',
+    source: 'Your seven rounds, further down this page. Only you can tick them.',
+    rows: function (d) {
+      return d.pillars.map(function (p) {
+        return { main: p.label, sub: p.sub, right: p.done ? 'ticked' : p.time, dim: p.done, go: 'bbGoPillars()' };
+      });
+    },
+    foot: 'Go to the seven rounds',
+    go: 'bbGoPillars()',
+    count: function (d) {
+      var done = d.pillars.filter(function (p) { return p.done; }).length;
+      return done + ' of ' + (d.pillars.length || 7) + ' ticked';
+    }
+  };
+
+  window.bbDayOpen = function (key) {
+    var spec = BBD[key]; if (!spec) return;
+    var d = window.bbDay();
+    var rows = spec.rows(d);
+    var bg = document.getElementById('modal-bbday');
+    var ttl = document.getElementById('bbday-title');
+    var src = document.getElementById('bbday-source');
+    var bd = document.getElementById('bbday-body');
+    var ft = document.getElementById('bbday-foot');
+    if (!bg || !bd) return;
+    if (ttl) ttl.textContent = spec.title + ', ' + (spec.count ? spec.count(d) : rows.length);
+    if (src) src.textContent = spec.source;
+    bd.innerHTML = rows.length ? rows.map(function (r) {
+      return '<button type="button" class="bbd-row' + (r.dim ? ' done' : '') + '" onclick="bbDayClose();' + r.go + '">' +
+        '<span class="bbd-txt"><span class="bbd-main">' + escHtml(r.main) + '</span>' +
+        (r.sub ? '<span class="bbd-sub">' + escHtml(r.sub) + '</span>' : '') + '</span>' +
+        '<span class="bbd-right">' + escHtml(r.right) + '</span></button>';
+    }).join('') : '<div class="bbd-empty">Nothing here. That is the honest answer.</div>';
+    if (ft) ft.textContent = (typeof spec.foot === 'function') ? spec.foot(d) : spec.foot;
+    /* the foot goes to the page named on it, whether or not the list has rows.
+       It used to follow the first row, so on a mixed list it opened the graphic
+       board under a label that said video, and on an empty list it did nothing. */
+    if (ft) ft.onclick = function () {
+      var go = (typeof spec.go === 'function') ? spec.go(d) : spec.go;
+      bbDayClose(); if (go) { try { eval(go); } catch (e) {} }
+    };
+    bg.style.display = 'flex';
+  };
+  window.bbDayClose = function () {
+    var bg = document.getElementById('modal-bbday');
+    if (bg) bg.style.display = 'none';
+  };
+
   window.renderIntel = function () {
     var el = document.getElementById('intel-panel');
     if (!el) return;
-    var scope = currentSmmScope();
-    var now = new Date();
-    var today = toDateStr(now);
-    var weekEndStr = toDateStr(new Date(now.getTime() + 7 * 86400000));
-    function mine(x) { return !scope || x.assigned_smm === scope; }
-    var todayPosts = S.content.filter(function (c) { return mine(c) && c.scheduled_date === today && c.status !== 'posted'; });
-    var overdue = S.content.filter(function (c) { return mine(c) && c.scheduled_date && c.scheduled_date < today && c.status !== 'posted'; });
-    var pendingApproval = S.content.filter(function (c) { return mine(c) && (c.status === 'client-approval' || c.status === 'send-client'); });
-    var upcomingShoots = S.shoots.filter(function (s) { return mine(s) && s.shoot_date && s.shoot_date >= today && s.shoot_date <= weekEndStr && s.stage !== 'Shot'; });
-    function clientName(id) { var cl = id ? S.clients.find(function (x) { return x.id == id; }) : null; return cl ? cl.name : 'Unknown'; }
-    function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-    function sample(list, fn, k) { return list.slice(0, k).map(fn).join(' · ') + (list.length > k ? ' and ' + (list.length - k) + ' more' : ''); }
-
-    /* the seat's server brief (only for an SMM seat; a head's server brief is the CEO or COO one) */
-    var seat = scope || null, server = null;
-    if (seat) { loadServerBrief(seat); if (_bbBrief.key === seat + '|' + colomboDay()) server = _bbBrief.row; }
-    var sLines = (server && server.lines) || [];
-    var sStuck = sLines.filter(function (l) { return l.kind === 'stuck'; })[0];
-    var sTasks = sLines.filter(function (l) { return l.kind === 'overdue'; })[0];
-    var sToday = sLines.filter(function (l) { return l.kind === 'today'; })[0];
-    var sShoot = sLines.filter(function (l) { return l.kind === 'shoot'; })[0];
-
-    var lines = [];
-    if (overdue.length) lines.push({ tone: 'bad', page: 'weeklyplan', text: plural(overdue.length, 'post is', 'posts are') + ' past their date and not posted', detail: sample(overdue, function (c) { return clientName(c.client_id) + ', ' + (c.title || 'untitled'); }, 2) });
-    if (sTasks) lines.push({ tone: 'bad', page: 'my-tasks', text: sTasks.text.replace(/^(\d+) of your tasks/, '$1 of your tasks'), detail: '' });
-    if (todayPosts.length) lines.push({ tone: 'ok', page: 'weeklyplan', text: plural(todayPosts.length, 'post goes', 'posts go') + ' live today', detail: sample(todayPosts, function (c) { return clientName(c.client_id) + ', ' + (c.title || 'untitled'); }, 3) });
-    if (sToday) lines.push({ tone: 'warn', page: 'my-tasks', text: sToday.text, detail: '' });
-    if (sStuck) lines.push({ tone: 'warn', page: 'video-hub', text: sStuck.text, detail: 'Chase the client today' });
-    if (pendingApproval.length) lines.push({ tone: 'warn', page: 'weeklyplan', text: plural(pendingApproval.length, 'item is', 'items are') + ' waiting on client approval', detail: sample(pendingApproval, function (c) { return clientName(c.client_id) + ', ' + (c.title || 'untitled'); }, 2) });
-    if (upcomingShoots.length) lines.push({ tone: 'ok', page: 'shoot-pipeline', text: plural(upcomingShoots.length, 'shoot', 'shoots') + ' this week', detail: sample(upcomingShoots, function (s) { return clientName(s.client_id) + (s.shoot_date ? ' on ' + new Date(s.shoot_date + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : ''); }, 2) });
-
-    /* the app filters shoots by the shoot's own assigned_smm; the server goes through the client's SMM.
-       When the app finds none and the server found some, say the server's line rather than nothing. */
-    if (!upcomingShoots.length && sShoot) lines.push({ tone: 'ok', page: 'shoot-pipeline', text: sShoot.text, detail: '' });
-    var stuckN = (server && server.counts && server.counts.stuck) || 0;
-    var h = now.getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-    var who = (USER_ROLES[S.currentUser] || {}).name || '';
-    window._bbBriefScript = (greet.replace('Good ', '') === 'morning' ? 'Morning' : greet) + (who ? ' ' + who : '') + '. ' +
-      (lines.length ? lines.map(function (l) { return l.text; }).join('. ') + '.' : 'Nothing needs you right now.');
-
+    var d = window.bbDay();
+    var needs = bbNeedsYou(d);
     var TONE = { bad: 'var(--red)', warn: 'var(--yellow)', ok: 'var(--green)' };
-    function tile(label, n, unit, tone) {
-      return '<div class="bbb-tile"><div class="bbb-t"><span class="bbb-dot" style="background:' + (n ? TONE[tone] : 'var(--text3)') + '"></span>' + label + '</div>' +
-        '<div class="bbb-v"><span class="bbb-big">' + n + '</span><span class="bbb-unit">' + unit + '</span></div></div>';
+
+    /* the spoken brief says what is on the screen, and nothing the screen cannot show */
+    window._bbBriefScript = needs.length
+      ? needs.map(function (l) { return l.text; }).join('. ') + '.'
+      : 'Nothing needs you right now.';
+
+    function tile(key, label, big, unit, source, tone) {
+      var hot = tone === 'bad' || tone === 'warn';
+      return '<button type="button" class="bbb-tile" onclick="bbDayOpen(\'' + key + '\')">' +
+        '<span class="bbb-t"><span class="bbb-dot" style="background:' + (hot ? TONE[tone] : 'var(--text3)') + '"></span>' + label + '</span>' +
+        '<span class="bbb-v"><span class="bbb-big">' + big + '</span><span class="bbb-unit">' + unit + '</span></span>' +
+        '<span class="bbb-src">' + source + '</span></button>';
     }
+    var pDone = d.pillars.filter(function (p) { return p.done; }).length;
+
     el.innerHTML =
       '<div class="bbb">' +
-        '<div class="bbb-head"><div><div class="bbb-hi">' + escHtml(greet + (who ? ', ' + who : '')) + '</div>' +
-          '<div class="bbb-sub">' + escHtml(now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })) + (seat ? ' · your clients' : ' · every client') + '</div></div>' +
-          '<button type="button" class="bbb-play" id="bbb-play" onclick="bbBriefPlay()">Play brief</button></div>' +
         '<div class="bbb-hud">' +
-          tile('Posts today', todayPosts.length, 'to go live', 'ok') +
-          tile('Past their date', overdue.length, overdue.length === 1 ? 'post' : 'posts', 'bad') +
-          tile('With clients', pendingApproval.length, 'to approve', 'warn') +
-          tile('Videos waiting', stuckN, 'over 2 days', 'warn') +
+          tile('late', 'Late', d.late.length, d.late.length === 1 ? 'task past its due date' : 'tasks past their due date',
+               'from your task book', d.late.length ? 'bad' : 'ok') +
+          tile('live', 'Goes live today', d.live.length, d.live.length === 1 ? 'post on today’s date' : 'posts on today’s date',
+               'from the weekly plan', 'ok') +
+          tile('sitting', 'With a client', d.sitting.length, 'waiting over 2 days',
+               'from the video and graphic boards, client work only', d.sitting.length ? 'bad' : 'ok') +
+          tile('pillars', 'Your day', pDone + ' / ' + (d.pillars.length || 7), 'rounds ticked',
+               'from your seven rounds below', d.pillarsPast.length ? 'warn' : 'ok') +
         '</div>' +
-        '<div class="bbb-list">' + (lines.length ? lines.map(function (l) {
-          return '<button type="button" class="bbb-row" onclick="nav(\'' + l.page + '\')"><span class="bbb-dot" style="background:' + TONE[l.tone] + '"></span>' +
-            '<span class="bbb-txt"><span class="bbb-line">' + escHtml(l.text) + '</span>' + (l.detail ? '<span class="bbb-detail">' + escHtml(l.detail) + '</span>' : '') + '</span>' +
-            '<span class="bbb-go">Open</span></button>';
-        }).join('') : '<div class="bbb-empty">Nothing needs you right now.</div>') + '</div>' +
+        '<div class="bbb-need">' +
+          '<div class="bbb-needhd"><span class="bbb-needt">What needs you now</span>' +
+            '<span class="bbb-needs">' + (needs.length ? (needs.length === 1 ? 'one thing, this one' : needs.length + ' things, worst first') : 'nothing right now') + '</span>' +
+            '<button type="button" class="bbb-play" id="bbb-play" onclick="bbBriefPlay()">Play brief</button></div>' +
+          '<div class="bbb-list">' + (needs.length ? needs.map(function (l, i) {
+            return '<button type="button" class="bbb-row" onclick="bbNeedGo(' + i + ')">' +
+              '<span class="bbb-dot" style="background:' + TONE[l.tone] + '"></span>' +
+              '<span class="bbb-txt"><span class="bbb-line">' + escHtml(l.text) + '</span>' +
+              (l.detail ? '<span class="bbb-detail">' + escHtml(l.detail) + '</span>' : '') + '</span>' +
+              '<span class="bbb-go">Open</span></button>';
+          }).join('') : '<div class="bbb-empty">Nothing needs you right now. The four figures above are all clear.</div>') + '</div>' +
+        '</div>' +
       '</div>';
+    window._bbNeeds = needs;
+  };
+  window.bbNeedGo = function (i) {
+    var l = (window._bbNeeds || [])[i];
+    if (l && typeof l.go === 'function') l.go();
   };
 
   // ── AGENT 2 + 3: OVERDUE ALERT BOT + SHOOT PREP CHECKER ───
@@ -8888,8 +9235,11 @@ function updateSmmAgentsBadge(count) {
       return s.shoot_date && s.shoot_date >= todayStr && s.shoot_date <= twoWeeksStr && s.stage !== 'Shot';
     });
 
-    var weekLabel = weekStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' – ' + weekEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    var reportDate = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    /* ONE DATE FORMAT, BRITISH (30 Nov 2026). These read 'Nov 24' under a header that
+       now says 'Monday 30 November', and the dash between the two dates was an en dash,
+       which the house style check fails on. */
+    var weekLabel = weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' to ' + weekEnd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    var reportDate = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     function rowHtml(c, dotColor, rightText) {
       return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.05)">' +
@@ -10143,7 +10493,7 @@ body.sheet-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   [style*="font-size: 7.5px"],[style*="font-size: 8px"],[style*="font-size: 8.5px"],[style*="font-size: 9px"],[style*="font-size: 9.5px"]{font-size:11px!important}
   .round,.sb-sub,.wp-sec-label,.cp-field-lbl,.cal-dow,.card-status-header,.card-type-badge,.comm-tag,.cp-stat-lbl,.fl,.av,.bsa-badge,.bbs-alert-card-time{font-size:11px!important}
   #smm-dl-root th,#smm-dl-root th div{font-size:10px!important}
-  .today-stat-lbl,.t-wrap th,.stat-lbl,.vh-stat-lbl{font-size:11px!important}
+  .t-wrap th,.stat-lbl,.vh-stat-lbl{font-size:11px!important}
   .vh-card-type,.vh-card-client,.prod-card-client{font-size:11px!important}
   .tag{font-size:11px;padding:3px 8px}
   .pill{font-size:12px;padding:4px 10px}
