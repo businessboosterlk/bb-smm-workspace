@@ -1,6 +1,6 @@
 # RECIPE: SMM Workspace, the Today screen
 Kind: system
-Live commit: 10a11e9
+Live commit: 0f16f1c
 Ignore: tools/today/all.js
 Live: https://businessboosterlk.github.io/bb-smm-workspace/
 Last verified: 2026-11-30, by chat SMM TODAY DASHBOARD BUILD
@@ -18,7 +18,7 @@ The rebuilt screen carries one greeting in the page header, four tiles, two wors
 Each tile names the single table it counts underneath it and is a button that opens the exact rows that made
 its number. The rule the screen is built on: a figure that cannot be opened and counted does not go on it.
 
-Live commit of the build: 32e08b2, plus 10a11e9 (one date format on the sign-in card too).
+Live commit of the build: 32e08b2, then 10a11e9 (one date format on the sign-in card too) and 0f16f1c (this recipe and the check that holds the clock out).
 
 ## 2. Where the source lives
 - The app is ONE file: `index.html`, about 920 KB, in the repo `businessboosterlk/bb-smm-workspace`.
@@ -34,7 +34,7 @@ Live commit of the build: 32e08b2, plus 10a11e9 (one date format on the sign-in 
 ```bash
 git clone https://github.com/businessboosterlk/bb-smm-workspace.git ~/bb-smm-rebuild
 cd ~/bb-smm-rebuild
-git checkout 10a11e9
+git checkout 0f16f1c
 # the whole app is index.html. There is no build step, no bundler and no package.json.
 python3 -m http.server 8771
 # then open http://localhost:8771/index.html and sign in with a seat PIN
