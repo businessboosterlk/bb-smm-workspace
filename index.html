@@ -11328,6 +11328,14 @@ async function runSelfTest(){
       found.length?('found '+[...new Set(found)].join(' ')):'clean');
   })();
 
+  /* The 26px clock card in the left rail, removed 30 Nov 2026 on Thulaib's word:
+     the phone and the laptop both already show the time. This check holds it out. */
+  (function(){
+   const clock=document.getElementById('sb-time')||document.getElementById('sb-date');
+   ok('Design: no clock card in the left rail',!clock,
+      clock?('found #'+clock.id):'clean');
+  })();
+
  }catch(e){
   ok('HARNESS: completed without crashing',false,String(e&&e.message||e));
  }finally{
