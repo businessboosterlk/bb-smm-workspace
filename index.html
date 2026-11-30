@@ -2587,14 +2587,24 @@ const S = {
 };
 
 // ============ USER ROLES ============
+/* TWO FIELDS, ONE JOB EACH (30 Nov 2026). `role` is the PERMISSION token the app
+   branches on: mcIsSmm() reads role === 'SMM', and changing it closes doors. `title`
+   is the only string a screen is allowed to print. They were one field until today,
+   which is why the left rail called Nirvana SMM and his pillar card called him
+   something else again. */
 const USER_ROLES = {
-  THULAIB:  { code: 'TH', role: 'CEO', name: 'Thulaib', smm: null },
-  SHIARA:   { code: 'SH', role: 'COO', name: 'Shiara', smm: null },
-  NIRVANA:  { code: 'NV', role: 'SMM', name: 'Nirvana', smm: 'NIRVANA' },
-  TIANA:    { code: 'TI', role: 'SMM', name: 'Tiana', smm: 'TIANA' },
+  THULAIB:  { code: 'TH', role: 'CEO', title: 'CEO', name: 'Thulaib', smm: null },
+  SHIARA:   { code: 'SH', role: 'COO', title: 'COO', name: 'Shiara', smm: null },
+  /* OPERATIONS HEAD, never head of social media. Thulaib, 30 Nov 2026: "Nirvana is not
+     the head of social media, he's the operations head, right? So please make sure that
+     is clear." The team_members row still files him as Social Media Manager and three
+     reads depend on it (the morning brief roster, My Card's SMM list and the Team Score),
+     so the database row is a separate decision and is in bb_pending, not changed here. */
+  NIRVANA:  { code: 'NV', role: 'SMM', title: 'Operations head', name: 'Nirvana', smm: 'NIRVANA' },
+  TIANA:    { code: 'TI', role: 'SMM', title: 'Head of social media', name: 'Tiana', smm: 'TIANA' },
   /* Added 15 Oct 2026 on Thulaib's ask: the third SMM (team_members 29). He owns no client yet,
      so Just mine is empty until clients carry assigned_smm HITHESH; Everyone shows every client. */
-  HITHESH:  { code: 'HI', role: 'SMM', name: 'Hithesh', smm: 'HITHESH' }
+  HITHESH:  { code: 'HI', role: 'SMM', title: 'Social media manager', name: 'Hithesh', smm: 'HITHESH' }
 };
 
 // ============ DAILY PILLARS: SEVEN PER PERSON, IN THE ORDER THE DAY HAPPENS ============
@@ -2615,7 +2625,7 @@ const USER_ROLES = {
    KEYS ARE NAMES, NEVER POSITIONS. The old keys were "0-1", "3-2", so reordering
    the list moved every stored tick onto a different line. */
 const PILLAR_SETS = {
-  NIRVANA: { who: 'Nirvana', role: 'Head of social media',
+  NIRVANA: { who: 'Nirvana',
     note: 'Built on the day agreed 6 Nov: day list, morning round, afternoon round, close.',
     items: [
       { key: 'team_check',      time: '08:30', label: 'Team check',      sub: 'Every person on social has today\'s list and has said it back' },
@@ -2626,7 +2636,7 @@ const PILLAR_SETS = {
       { key: 'client_chats',    time: '16:00', label: 'Client chats',    sub: 'His own clients\' threads answered, nothing left unread' },
       { key: 'close_day',       time: '18:00', label: 'Close day',       sub: 'Task book ticked, stuck list written, Thulaib and Shiara told' }
     ] },
-  TIANA: { who: 'Tiana', role: 'Head of social media',
+  TIANA: { who: 'Tiana',
     note: 'Weighted to getting work out and clearing the book, the heaviest open load in the team.',
     items: [
       { key: 'day_open',        time: '08:30', label: 'Day open',        sub: 'Today\'s plan read on every client, anything missing flagged' },
@@ -2637,7 +2647,7 @@ const PILLAR_SETS = {
       { key: 'tomorrow_ready',  time: '16:00', label: 'Tomorrow ready',  sub: 'Tomorrow\'s posts approved, graphic and video briefs sent' },
       { key: 'close_day',       time: '17:30', label: 'Close day',       sub: 'Task book ticked, overdue list shorter than this morning' }
     ] },
-  HITHESH: { who: 'Hithesh', role: 'Social media manager',
+  HITHESH: { who: 'Hithesh',
     note: 'Works under the heads: doing the work and reporting it, never checking other people.',
     items: [
       { key: 'day_brief',       time: '08:30', label: 'Day brief',       sub: 'Today\'s list taken from the head and confirmed back' },
@@ -2649,18 +2659,29 @@ const PILLAR_SETS = {
       { key: 'close_day',       time: '17:30', label: 'Close day',       sub: 'Task book ticked, tomorrow\'s list taken' }
     ] }
 };
-/* WHO SEES WHOSE DAY. The ticks are each person\'s own report, so only the owner
+/* WHO SEES WHOSE DAY. The ticks are each person's own report, so only the owner
    may tick, exactly as walk-pillars.mjs proves on the Video System. Thulaib and
-   Shiara see all three read only. A head sees their own day and Hithesh\'s; they
-   do not see each other, because two heads watching one head\'s day is how a
-   person ends up managed twice. */
+   Shiara have no day of their own, so they see all three read only, under the
+   heading The Social Team's Day.
+
+   ONE SEAT, ONE DAY (30 Nov 2026). Until today a head's screen printed Hithesh's
+   seven rounds beside their own, inside a panel headed Your Day whose count spoke
+   for one person. Thulaib read it the way anybody would: "And why is Hitesh's thing
+   showing on Nirvana? That shouldn't be the case." A seat with a day of its own now
+   sees that day and nothing else. Watching the team has its own page: Day checks
+   names every person and Spot check rates their posted work. */
 function pillarSetFor(name) { return PILLAR_SETS[(name || '').toUpperCase()] || null; }
 function pillarSeatsVisible() {
   var me = (S.currentUser || '').toUpperCase();
   if (me === 'THULAIB' || me === 'SHIARA') return ['NIRVANA', 'TIANA', 'HITHESH'];
-  if (me === 'NIRVANA' || me === 'TIANA') return [me, 'HITHESH'];
   if (PILLAR_SETS[me]) return [me];
   return [];
+}
+/* ONE PLACE NAMES A ROLE. The pillar card used to carry its own role string, so the
+   card could say one thing while the left rail said another. Both read this now. */
+function pillarRoleFor(seat) {
+  var u = USER_ROLES[(seat || '').toUpperCase()];
+  return (u && u.title) || '';
 }
 function pillarCanTick(seat) { return (S.currentUser || '').toUpperCase() === (seat || '').toUpperCase(); }
 function pillarDoneCount(seat, state) {
@@ -3036,7 +3057,7 @@ async function init() {
   const clientsLbl = document.getElementById('sb-user-clients');
   if (avatarEl) avatarEl.textContent = initials;
   if (nameEl)   nameEl.textContent   = userInfo.name || S.currentUser;
-  if (roleEl)   roleEl.textContent   = userInfo.role  || '';
+  if (roleEl)   roleEl.textContent   = userInfo.title || userInfo.role || '';
   if (clientsLbl) clientsLbl.textContent = '';
 
   // 2, Load clients first (needed for scoping dropdowns)
@@ -3451,7 +3472,7 @@ function pillarColumnHtml(seat) {
   return '<div class="pcol' + (mine ? '' : ' pcol-view') + '" data-seat="' + seat + '">'
     + '<div class="pcol-head">'
     +   '<span class="pcol-who">' + escHtml(set.who) + '</span>'
-    +   '<span class="pcol-role">' + escHtml(set.role) + '</span>'
+    +   '<span class="pcol-role">' + escHtml(pillarRoleFor(seat)) + '</span>'
     +   '<span class="pcol-done' + (all ? ' all' : '') + '">' + done + ' of ' + set.items.length + '</span>'
     + '</div>'
     + '<div class="pcol-note">' + (mine ? escHtml(set.note) : 'Their own report on their day. View only.') + '</div>'
@@ -7079,7 +7100,7 @@ function renderSmmMissions() {
     var clientCount = S.clients.filter(function(c) { return c.assigned_smm === scope; }).length;
     var tasksDue = smmMyTasks().filter(function(t) { return !t.done; }).length;
     var contentActive = (S.content || []).filter(function(c) { return c.assigned_smm === scope && c.status !== 'posted'; }).length;
-    return '<div onclick="openSmmMissionModal(\'' + key + '\')" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor=\'var(--accent)\';this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.borderColor=\'var(--border)\';this.style.transform=\'none\'"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FF2D78);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#000;flex-shrink:0">' + info.code + '</div><div><div style="font-size:14px;font-weight:700;color:#fff">' + info.name + '</div><div style="font-size:11px;color:var(--text3)">' + info.role + '</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div style="text-align:center;background:rgba(0,229,255,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:var(--accent)">' + clientCount + '</div><div style="font-size:10px;color:var(--text3)">Clients</div></div><div style="text-align:center;background:rgba(251,191,36,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:#FBBF24">' + tasksDue + '</div><div style="font-size:10px;color:var(--text3)">Tasks</div></div><div style="text-align:center;background:rgba(255,45,120,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:#FF2D78">' + contentActive + '</div><div style="font-size:10px;color:var(--text3)">Content</div></div></div></div>';
+    return '<div onclick="openSmmMissionModal(\'' + key + '\')" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor=\'var(--accent)\';this.style.transform=\'translateY(-2px)\'" onmouseout="this.style.borderColor=\'var(--border)\';this.style.transform=\'none\'"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#FF2D78);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#000;flex-shrink:0">' + info.code + '</div><div><div style="font-size:14px;font-weight:700;color:#fff">' + info.name + '</div><div style="font-size:11px;color:var(--text3)">' + (info.title || info.role) + '</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div style="text-align:center;background:rgba(0,229,255,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:var(--accent)">' + clientCount + '</div><div style="font-size:10px;color:var(--text3)">Clients</div></div><div style="text-align:center;background:rgba(251,191,36,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:#FBBF24">' + tasksDue + '</div><div style="font-size:10px;color:var(--text3)">Tasks</div></div><div style="text-align:center;background:rgba(255,45,120,0.08);border-radius:8px;padding:8px"><div style="font-size:18px;font-weight:800;color:#FF2D78">' + contentActive + '</div><div style="font-size:10px;color:var(--text3)">Content</div></div></div></div>';
   }).join('');
 }
 function openSmmMissionModal(userKey) {
@@ -7093,7 +7114,7 @@ function openSmmMissionModal(userKey) {
   if (detail) detail.style.display = 'block';
   if (people) people.style.display = 'none';
   if (nameEl) nameEl.textContent = info.name;
-  if (roleEl) roleEl.textContent = info.role;
+  if (roleEl) roleEl.textContent = info.title || info.role;
   if (!listEl) return;
   var scope = info.smm;
   var clients = S.clients.filter(function(c) { return !scope || c.assigned_smm === scope; });
@@ -10948,6 +10969,49 @@ async function runSelfTest(){
    ok('Scope: the daily popup reads the personal list, not the widening one',
       fn.indexOf('S_myClientIds')>-1 && !/return\s+S\.clients/.test(fn),
       fn.indexOf('S_myClientIds')>-1?'reads S_myClientIds':'READS S.clients, it will widen with the filter');
+  })();
+
+  /* ONE SEAT, ONE DAY (30 Nov 2026). The Your Day panel used to print Hithesh's seven
+     rounds beside a head's own, under a heading and a count that spoke for one person.
+     Thulaib: "And why is Hitesh's thing showing on Nirvana? That shouldn't be the case."
+     Assert the NAMES on the panel, never how many columns it drew. */
+  (function(){
+   if (typeof pillarSeatsVisible !== 'function') { ok('Your day: the panel names one seat', false, 'pillarSeatsVisible NOT FOUND, this check proved nothing'); return; }
+   var was = S.currentUser, seen = {};
+   try {
+    ['NIRVANA','TIANA','HITHESH','THULAIB','SHIARA'].forEach(function(n){ S.currentUser = n; seen[n] = pillarSeatsVisible().join('+'); });
+   } finally { S.currentUser = was; }
+   var own = seen.NIRVANA === 'NIRVANA' && seen.TIANA === 'TIANA' && seen.HITHESH === 'HITHESH';
+   ok('Your day: a seat sees its own seven rounds and no one else\'s', own,
+      'Nirvana ' + seen.NIRVANA + ', Tiana ' + seen.TIANA + ', Hithesh ' + seen.HITHESH
+      + (own ? '' : ' <- SOMEBODY ELSE\'S DAY IS ON THIS SCREEN'));
+   var all = 'NIRVANA+TIANA+HITHESH';
+   ok('Your day: Thulaib and Shiara, who have no day, still watch all three',
+      seen.THULAIB === all && seen.SHIARA === all, 'Thulaib ' + seen.THULAIB + ', Shiara ' + seen.SHIARA);
+   var drawn = Array.prototype.map.call(document.querySelectorAll('#pillars-grid .pcol'), function(el){ return el.getAttribute('data-seat'); });
+   var meNow = (S.currentUser || '').toUpperCase();
+   ok('Your day: the columns on screen match the seat signed in',
+      drawn.join('+') === pillarSeatsVisible().join('+'),
+      'signed in as ' + meNow + ', drawn ' + (drawn.length ? drawn.join('+') : 'none'));
+  })();
+
+  /* ONE PLACE NAMES A ROLE (30 Nov 2026). The card read one title, the left rail read
+     another. Thulaib: "Nirvana is not the head of social media, he's the operations head,
+     right? So please make sure that is clear." */
+  (function(){
+   var t = (USER_ROLES.NIRVANA || {}).title || '';
+   ok('Role: Nirvana reads operations head', /^operations head$/i.test(t), 'his title reads "' + t + '"');
+   var card = (typeof pillarRoleFor === 'function') ? pillarRoleFor('NIRVANA') : '(pillarRoleFor NOT FOUND)';
+   ok('Role: his pillar card and the left rail read the same words', !!t && card === t,
+      'card "' + card + '", rail "' + t + '"');
+   var dupes = Object.keys(PILLAR_SETS).filter(function(k){ return 'role' in PILLAR_SETS[k]; });
+   ok('Role: the pillar cards carry no second role string', dupes.length === 0,
+      dupes.length ? ('still on ' + dupes.join(', ') + ' <- two places naming one role drift apart')
+                   : 'all three read USER_ROLES.title');
+   var seats = ['THULAIB','SHIARA','NIRVANA','TIANA','HITHESH'];
+   var untitled = seats.filter(function(n){ return !((USER_ROLES[n] || {}).title || '').trim(); });
+   ok('Role: every seat has a title a screen can print', untitled.length === 0,
+      untitled.length ? ('no title on ' + untitled.join(', ')) : seats.length + ' seats titled');
   })();
 
   /* ── E · BB APP SHELL ───────────────────────────────────────────────── */

@@ -53,3 +53,10 @@ and 3 more on the clients page
 No post on your clients is past the date it was planned for.
 posts past the date it was planned for, oldest
 every client
+Your Day
+The Social Team's Day
+Operations head
+Head of social media
+Social media manager
+Their own report on their day. View only.
+Reset today

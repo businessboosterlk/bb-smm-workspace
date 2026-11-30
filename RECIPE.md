@@ -2,7 +2,7 @@
 Kind: system
 Ignore: tools/today/all.js
 Live: https://businessboosterlk.github.io/bb-smm-workspace/
-Last verified: 2026-11-30, by chat SMM TODAY DASHBOARD BUILD
+Last verified: 2026-11-30, by chat SMM TODAY ROLE AND SEAT FIX
 
 Checked by `python3 ~/bb-systems/qa/recipe-check.py ~/bb-wt/smm-pillars`. A fresh chat rebuilds from this
 file alone. Anything that lives only in a chat is lost: write it here or it did not happen.
@@ -65,11 +65,11 @@ node ~/bb-systems/qa/speed.mjs https://businessboosterlk.github.io/bb-smm-worksp
 #    runSelfTest() in the console, or add ?selftest to the URL
 ```
 What each must show:
-- `node --check`: 22 blocks, 717,066 bytes, JS SYNTAX OK.
-- house_style: PASS 8 of 8.
+- `node --check`: 22 blocks, 727,323 bytes, JS SYNTAX OK.
+- house_style: PASS 8 of 8, on `tools/today/today-copy.txt`, which carries the rendered words of the panel titles too.
 - guard.py: PASS.
 - speed.mjs: PASS 11 of 11. It cannot press anything, because it lands on the sign-in card.
-- runSelfTest(): ALL GREEN, 189 checks, at BOTH widths. `pass: true`, `failed: []`.
+- runSelfTest(): ALL GREEN, 196 checks, at BOTH widths. `pass: true`, `failed: []`. Seven of those checks were added on 30 Nov and all seven were SEEN to fail on the pre-fix live page.
 - `node ~/bb-systems/qa/device-views.mjs <live url>` CANNOT reach this screen: the app sits behind a seat PIN
   and the gate has no way to sign in, so it only ever measures the sign-in card. The phone view is measured by
   hand instead: at 375px the four tiles sit two by two, 173px each, and `document.documentElement.scrollWidth`
@@ -102,6 +102,10 @@ new words. Then open the live address in a real browser as each of the three sea
 - The 26px clock card in the left rail removed | why: Thulaib approved it. The phone and the laptop both already show the time | held by: index.html#sb-time
 - The brief button stays beside the heading on a phone | why: full width made the voice toy the loudest thing on the screen, above the two jobs that need you | held by: index.html#bbb-play
 - The seven daily pillar rows deployed that morning were NOT touched: same keys, same labels, same times | why: they were already live on three people's day | held by: index.html#bbGoPillars
+- The Your Day panel draws the signed-in seat and nobody else; Hithesh's seven rounds no longer sit beside a head's own | why: Thulaib, "And why is Hitesh's thing showing on Nirvana? That shouldn't be the case" | held by: index.html#the columns on screen match the seat signed in
+- Nirvana's title reads operations head on his pillar card and in the left rail, and `USER_ROLES.title` is the only string a screen prints | why: Thulaib, "Nirvana is not the head of social media, he's the operations head, right? So please make sure that is clear" | held by: index.html#Nirvana reads operations head
+- `PILLAR_SETS` carries no role string at all, so one job title cannot be held in two places | why: the card read HEAD OF SOCIAL MEDIA while the rail four inches away read SMM | held by: index.html#two places naming one role drift apart
+- Tiana's title was left exactly as it was and the `team_members` row for Nirvana was left exactly as it is | why: he spoke only about Nirvana, and three reads depend on that database row | held by: index.html#every seat has a title a screen can print
 
 ## 7. Cast a copy
 There is no copy of this screen. It is one seat's day inside one app. If another BB app ever needs it, take the
@@ -121,3 +125,4 @@ legacy and is not the master.
 
 ## 9. Run costs
 - 2026-11-30 | first | 3 points | storyboard, build, gates, deploy, live verification as all three seats
+- 2026-11-30 | repeat | COSTPOINTS points | two faults on the same screen: the role wording and the Your Day panel. Reproduced on live, fixed, seven new self-test checks, deploy, read back as all three seats
