@@ -2,7 +2,7 @@
 Kind: system
 Ignore: tools/today/all.js
 Live: https://businessboosterlk.github.io/bb-smm-workspace/
-Last verified: 2026-11-30, by chat SMM TODAY ROLE AND SEAT FIX
+Last verified: 2026-12-07, by chat BB SYSTEMS HUB SMM SIGN IN 1 (the Hub panel block and its gate; the Today screen was last verified 2026-11-30 by SMM TODAY ROLE AND SEAT FIX)
 
 Checked by `python3 ~/bb-systems/qa/recipe-check.py ~/bb-wt/smm-pillars`. A fresh chat rebuilds from this
 file alone. Anything that lives only in a chat is lost: write it here or it did not happen.
@@ -25,6 +25,10 @@ Live commit of the build: 32e08b2, then 10a11e9 (one date format on the sign-in 
 - Build worktree used for this change: `~/bb-wt/smm-pillars` on branch `smm-pillars`.
   `~/bb-smm-workspace` is the SAME repository on another branch with another sitting's edits. Never touch it.
 - Data: Supabase project `yyviiwnqgphyklcoijyd`, read as anon. No schema was changed by this build.
+- The Hub panel (7 Dec 2026): the fenced block `@@BB_HUB_PANEL_BEGIN@@` to `END` near the closing body tag and the
+  fenced button line after the profile's pills are CAST IN by `~/bb-systems/hub-panel/cast.py`. Never edit them
+  here by hand. Their source, recipe and decisions are in `~/bb-systems/hub-panel/`. Cast and committed in the
+  worktree `~/bb-wt/smm-hub-panel` on branch `ship/hub-panel-smm`, which is published `main` a7683ed plus the panel.
 - Design and evidence for the screen: this folder (`storyboard.txt`, `storyboard.html`, `PRIOR-ART.md`,
   `FINDINGS.md`).
 - Stack note: this app is a LEGACY single-file system, not the Node and Next standard. Any cast from it says so.
@@ -63,9 +67,15 @@ node ~/bb-systems/qa/speed.mjs https://businessboosterlk.github.io/bb-smm-worksp
 
 # 5. the app's own self test, in the browser on the live address, at 375px and at 1024px
 #    runSelfTest() in the console, or add ?selftest to the URL
+
+# 6. the Hub panel block: parity with its source, then the sign in pressed in a real browser in THIS page
+#    (cast.py reads $HOME, so run the parity check through the scratch HOME in the hub-panel RECIPE.md, section 3)
+node ~/bb-systems/hub-panel/test/smm-signin.mjs "$PWD"
 ```
 What each must show:
-- `node --check`: 22 blocks, 727,323 bytes, JS SYNTAX OK.
+- `node --check`: 25 blocks, 845,338 bytes, JS SYNTAX OK on 7 Dec 2026 with the Hub panel cast in (22 blocks and 727,323 bytes on 30 Nov, before it).
+- `smm-signin.mjs`: 42 of 42 on 7 Dec 2026. It signs in with a stand-in, never a real password. It sends no write.
+  The parity check printed PASS. Gates 4 and 5 run on the LIVE address, so they wait for the publish.
 - house_style: PASS 8 of 8, on `tools/today/today-copy.txt`, which carries the rendered words of the panel titles too.
 - guard.py: PASS.
 - speed.mjs: PASS 11 of 11. It cannot press anything, because it lands on the sign-in card.
@@ -105,6 +115,8 @@ new words. Then open the live address in a real browser as each of the three sea
 - The Your Day panel draws the signed-in seat and nobody else; Hithesh's seven rounds no longer sit beside a head's own | why: Thulaib, "And why is Hitesh's thing showing on Nirvana? That shouldn't be the case" | held by: index.html#the columns on screen match the seat signed in
 - Nirvana's title reads operations head on his pillar card and in the left rail, and `USER_ROLES.title` is the only string a screen prints | why: Thulaib, "Nirvana is not the head of social media, he's the operations head, right? So please make sure that is clear" | held by: index.html#Nirvana reads operations head
 - `PILLAR_SETS` carries no role string at all, so one job title cannot be held in two places | why: the card read HEAD OF SOCIAL MEDIA while the rail four inches away read SMM | held by: index.html#two places naming one role drift apart
+- The Hub sign in keeps its own Supabase client and storage key (`bb-hub-staff`); the page's `sb` stays signed out | why: the Workspace reads as anon on purpose (NO SHARED LOGIN), and a signed-in `sb` would change every table read | held by: index.html#bb-hub-staff
+- The floating check-in button steps aside while the Hub panel or its sheet is open | why: pressed on 7 Dec 2026, it sat on top of the panel's Send button | held by: index.html#smm-checkin-fab
 - Tiana's title was left exactly as it was and the `team_members` row for Nirvana was left exactly as it is | why: he spoke only about Nirvana, and three reads depend on that database row | held by: index.html#every seat has a title a screen can print
 
 ## 7. Cast a copy
@@ -134,3 +146,5 @@ legacy and is not the master.
   the recipe saves a rebuild. What it did teach is written as L-075 and L-076 in
   `~/.claude/skills/bb-rock-solid/LANDMINES.md`: a panel that speaks for one person draws one
   person. A permission token is not a job title.
+- 2026-12-07 | repeat | 3 points at most, not isolated | not a rebuild of Today: the Hub panel's one-time team sign in cast into this page. The week
+  read 74 at the start and 76 before the close with other chats running. Its own costs are in `~/bb-systems/hub-panel/RECIPE.md`.

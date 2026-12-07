@@ -15996,7 +15996,7 @@ function openBooster(){
 </script>
 <!-- @@BB_HUB_PANEL_BEGIN@@ -->
 <script>/* THE HUB PANEL: a client's own app, run from this system. Cast by ~/bb-systems/hub-panel/cast.py, never edit here. */
-window.bbHub = window.bbHub || {}; bbHub.cfg = { api: 'https://the-hub-production-dc56.up.railway.app', getToken: function(){ return sb.auth.getSession().then(function(r){ return (r && r.data && r.data.session && r.data.session.access_token) || ''; }); } };</script>
+window.bbHub = window.bbHub || {}; bbHub.cfg = { api: 'https://the-hub-production-dc56.up.railway.app', getToken: function(){ return bbHub.staffToken ? bbHub.staffToken() : Promise.resolve(''); } };</script>
 <script>
 /* THE HUB PANEL, PART H1: the core. One state, one connection, the live ear. Plain JavaScript, no library. */
 (function () {
@@ -17647,4 +17647,255 @@ window.bbHub = window.bbHub || {}; bbHub.cfg = { api: 'https://the-hub-productio
 })();
 
 </script>
+<script>/* @@BB_HUB_HOST_PART_BEGIN@@ */
+/* THE HUB PANEL, SMM HOST PART (7 Dec 2026). Thulaib: "A, one-time sign in". The SMM Workspace signs a seat in with a name and
+   a PIN and holds NO Supabase session, on purpose (its NO SHARED LOGIN comment). The Hub's team door takes only a person's own
+   confirmed BB sign in. So this part asks for it once, on its OWN auth client with its OWN storage key, and hands the panel
+   that token. The page's own `sb` client never sees it. Cast by cast.py into the SMM Workspace only, never edit it there.
+   Why each choice was made: ~/bb-systems/hub-panel/DECISIONS.md. */
+(function () {
+  if (!window.bbHub || !bbHub.cfg) return;
+  const KEY = 'bb-hub-staff';
+  const api = function () { return bbHub.cfg.api || ''; };
+  let client = null;
+
+  /* its own client, kept inside this function. Nothing outside can reach it, so nothing can read a table through it. */
+  function auth() {
+    if (client) return client.auth;
+    if (!window.supabase || typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_ANON_KEY === 'undefined') return null;
+    try {
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storageKey: KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    } catch (e) { return null; }
+    return client.auth;
+  }
+  function seat() { try { return (typeof S !== 'undefined' && S && S.currentUser) ? String(S.currentUser) : ''; } catch (e) { return ''; } }
+  function nice(name) { name = String(name || ''); return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase(); }
+  /* the same reading of an email the door makes (apps/api/lib/staff-id.js): before the @, before any dot, letters only */
+  function nameOf(email) { email = String(email || '').trim().toLowerCase(); const at = email.lastIndexOf('@'); return at < 1 ? '' : email.slice(0, at).split('.')[0].replace(/[^a-z]/g, ''); }
+
+  /* a sign in counts only for the seat that made it: Tiana's sign in is never used while Nirvana's seat is in */
+  async function session() {
+    const a = auth(); const who = seat().toLowerCase();
+    if (!a || !who) return null;
+    try {
+      const r = await a.getSession(); const s = r && r.data && r.data.session;
+      return (s && s.access_token && s.user && nameOf(s.user.email) === who) ? s : null;
+    } catch (e) { return null; }
+  }
+  /* local only: the default would end this person's sign in on every device and in every other BB system */
+  async function signOut() { const a = auth(); if (a) { try { await a.signOut({ scope: 'local' }); } catch (e) {} } hubsP = null; }
+  bbHub.staffToken = function () { return session().then(function (s) { return s ? s.access_token : ''; }); };
+
+  /* which clients have an app, asked once per sign in. refused: the door did not take this sign in. */
+  let hubsP = null, hubsFor = '';
+  function hubs(token) {
+    if (hubsP && hubsFor === token) return hubsP;
+    hubsFor = token;
+    hubsP = fetch(api() + '/api/bb/staff/hubs', { headers: { Authorization: 'Bearer ' + token } }).then(function (r) {
+      if (r.status === 401 || r.status === 403) return { refused: true, set: new Set() };
+      if (!r.ok) throw new Error('hub ' + r.status);
+      return r.json().then(function (list) { return { set: new Set((Array.isArray(list) ? list : []).map(function (h) { return String(h.clientId); })) }; });
+    }).catch(function () { hubsP = null; return { lost: true, set: new Set() }; });
+    return hubsP;
+  }
+
+  /* THE ENTRY on a client's profile. No sign in: a quiet "Hub sign in". Signed in: "Their app" on a client that has one, with
+     who you are to that client beside it, and nothing at all on a client that has none. */
+  let gen = 0;
+  function pill(text, act, fn) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'bbh-open'; b.dataset.act = act; b.textContent = text;
+    b.addEventListener('click', function (e) { e.stopPropagation(); fn(); });
+    return b;
+  }
+  async function draw(el) {
+    const c = el._bbhClient, g = el._bbhGen = ++gen;
+    const fresh = function () { return el._bbhGen === g && el.isConnected; };
+    const wipe = function () { el.querySelectorAll('.bbh-open').forEach(function (b) { b.remove(); }); };
+    const s = await session();
+    if (!fresh()) return;
+    const h = s ? await hubs(s.access_token) : null;
+    if (!fresh()) return;
+    wipe();
+    if (!s || h.refused) { el.appendChild(pill('Hub sign in', 'hub-signin', function () { openSheet(el); })); return; }
+    if (h.set.has(String(c.id))) {
+      el.appendChild(pill('Their app', 'hub-open', function () { bbHub.show(String(c.id), c.name); }));
+      el.appendChild(pill('Hub: ' + nice(seat()), 'hub-account', function () { openSheet(el); }));
+    }
+  }
+  window.bbHubButton = function (el, c) {
+    if (!el || !c || !api()) return;   /* hidden until the Hub server is online */
+    el._bbhClient = c; draw(el);
+  };
+
+  /* THE SHEET. One action bar. Phone: the whole screen, words centred, the bar held above the keyboard. Desk: a card in the
+     middle, words to the left, the bar to the right. */
+  if (!document.getElementById('bbhs-style')) {
+    const st = document.createElement('style'); st.id = 'bbhs-style';
+    st.textContent = `
+.bbhs{--bbh-bg:#ffffff;--bbh-surface:#f4f4f5;--bbh-line:#e4e4e7;--bbh-ink:#18181b;--bbh-ink2:#52525b;--bbh-brand:#f4511e;--bbh-on-brand:#ffffff;--bbh-red:#b91c1c;
+  position:fixed;left:0;top:0;width:100%;height:100%;z-index:9100;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bbh-bg);color:var(--bbh-ink);
+  font-family:inherit;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;text-align:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-color-scheme: dark){.bbhs{--bbh-bg:#0f0f11;--bbh-surface:#1c1c20;--bbh-line:#2c2c31;--bbh-ink:#f4f4f5;--bbh-ink2:#a1a1aa;--bbh-brand:#ff7043;--bbh-on-brand:#1a0d08;--bbh-red:#f87171}}
+[data-theme="dark"] .bbhs,.dark .bbhs{--bbh-bg:#0f0f11;--bbh-surface:#1c1c20;--bbh-line:#2c2c31;--bbh-ink:#f4f4f5;--bbh-ink2:#a1a1aa;--bbh-brand:#ff7043;--bbh-on-brand:#1a0d08;--bbh-red:#f87171}
+.bbhs *{box-sizing:border-box}
+.bbhs form{display:flex;flex-direction:column;flex:1;min-height:0;margin:0;padding:0;width:100%}
+.bbhs .bbhs-body{flex:1;min-height:0;overflow-y:auto;padding:32px 20px 16px}
+.bbhs h2{margin:0 0 8px;padding:0;font:inherit;font-size:22px;font-weight:700;line-height:1.25;letter-spacing:0;text-transform:none;color:var(--bbh-ink)}
+.bbhs p{margin:0;padding:0;font-size:15px;color:var(--bbh-ink2)}
+.bbhs .bbhs-lead{margin-bottom:20px}
+.bbhs label{display:block;margin:14px 0 6px;padding:0;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--bbh-ink2);text-align:left}
+.bbhs input{display:block;width:100%;min-height:48px;margin:0;padding:10px 14px;font:inherit;font-size:16px;color:var(--bbh-ink);background:var(--bbh-bg);border:1px solid var(--bbh-line);border-radius:12px;outline:none;box-shadow:none;text-align:left}
+/* !important: the Workspace paints its own cyan edge on a focused box, and two colours on one ring read as a fault */
+.bbhs input:focus,.bbhs input:focus-visible{border-color:var(--bbh-brand) !important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bbh-brand) 22%,transparent) !important;outline:none !important}
+.bbhs .bbhs-err{min-height:22px;margin-top:12px;font-size:14px;color:var(--bbh-red)}
+.bbhs .bbhs-bar{display:flex;gap:10px;flex:none;padding:12px 20px 16px;border-top:1px solid var(--bbh-line);background:var(--bbh-bg)}
+.bbhs .bbhs-bar button{flex:1;min-height:48px;margin:0;padding:0 16px;font:inherit;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;border-radius:12px;border:1px solid var(--bbh-line);background:var(--bbh-bg);color:var(--bbh-ink);cursor:pointer;box-shadow:none}
+.bbhs .bbhs-bar button.bbhs-go{background:var(--bbh-brand);border-color:var(--bbh-brand);color:var(--bbh-on-brand)}
+.bbhs .bbhs-bar button:disabled{opacity:.6;cursor:default}
+.bbhs .bbhs-bar button:focus-visible{outline:2px solid var(--bbh-brand);outline-offset:2px}
+.bbhs-backdrop{display:none}
+@media (min-width:700px){
+  .bbhs-backdrop{display:block;position:fixed;inset:0;z-index:9099;background:rgba(0,0,0,.5)}
+  .bbhs{left:50%;top:50%;width:420px;height:auto;max-height:calc(100% - 48px);transform:translate(-50%,-50%);border:1px solid var(--bbh-line);border-radius:16px;text-align:left;padding:0;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .bbhs .bbhs-body{padding:28px 28px 12px}
+  .bbhs .bbhs-bar{justify-content:flex-end;padding:16px 28px 20px;border-top:0}
+  .bbhs .bbhs-bar button{flex:none;min-width:104px;min-height:44px}
+}
+@media (hover:hover){.bbhs .bbhs-bar button:not(:disabled):hover{filter:brightness(.96)}}
+/* FOUND BY PRESSING IT, 7 Dec 2026: the Workspace's floating Daily Content Check-In button sat ON TOP of the panel's Send
+   button, so a message could not be sent. A floating button has no place over a full sheet: it steps aside while one is open. */
+body:has(.bbh-root) #smm-checkin-fab,body:has(.bbhs) #smm-checkin-fab{display:none !important}
+/* FOUND BY MEASURING IT, 7 Dec 2026: on a phone the button pushed the profile's pill row 20px past the screen (page 410px
+   wide on a 390px phone), so the whole Workspace went sideways. The row now wraps and the button keeps its words on one line. */
+.bbh-open{white-space:nowrap}
+#cp-header-pills:has(.bbh-open){flex-wrap:wrap;justify-content:flex-end;gap:6px;min-width:0;max-width:100%}
+#cp-header-pills:has(.bbh-open) .bbh-open{margin-left:0}
+`;
+    document.head.appendChild(st);
+  }
+
+  const esc = bbHub.esc;
+  let layer = null, shade = null, fromEl = null, lastFocus = null, pushed = false, wasOverflow = '', after = null;
+
+  /* one plain sentence for each way a sign in fails */
+  function words(err) {
+    const code = String((err && (err.code || err.error_code)) || ''), status = Number(err && err.status) || 0, msg = String((err && err.message) || '');
+    if (code === 'email_not_confirmed' || /not confirmed/i.test(msg)) return 'That email is not confirmed yet. Ask Thulaib to confirm it.';
+    if (code === 'invalid_credentials' || /invalid login/i.test(msg)) return 'That email or password is not right.';
+    if (status === 429 || /rate limit/i.test(msg)) return 'Too many tries. Wait a minute, then try again.';
+    if (!status || (err && err.name === 'AuthRetryableFetchError') || /fetch|network/i.test(msg)) return 'No line to the internet. Check your connection and try again.';
+    return 'The sign in did not go through. Try again.';
+  }
+  function fit() {   /* phone: the keyboard covers the bottom of the screen, so the sheet is only as tall as what is left */
+    if (!layer) return;
+    const vv = window.visualViewport;
+    if (vv && window.innerWidth < 700) { layer.style.height = vv.height + 'px'; layer.style.top = vv.offsetTop + 'px'; }
+    else { layer.style.height = ''; layer.style.top = ''; }
+  }
+  function onKey(e) {
+    if (!layer) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    const f = Array.prototype.slice.call(layer.querySelectorAll('input,button')).filter(function (x) { return !x.disabled; });
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!layer.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+  /* Back closes the sheet and stays in the Workspace: opening puts one step in the history and every way out takes it back */
+  function onPop() { if (layer) { pushed = false; teardown(); } }
+  function teardown() {
+    if (!layer) return;
+    document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('popstate', onPop);
+    if (window.visualViewport) window.visualViewport.removeEventListener('resize', fit);
+    layer.remove(); layer = null;
+    if (shade) { shade.remove(); shade = null; }
+    document.body.style.overflow = wasOverflow;
+    if (lastFocus && lastFocus.focus && lastFocus.isConnected) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    lastFocus = null;
+    const el = fromEl; fromEl = null;
+    if (el && el._bbhClient) draw(el);
+    const next = after; after = null;
+    if (next) next();
+  }
+  function closeSheet(then) {
+    if (!layer) return;
+    after = then || null;
+    if (pushed) { pushed = false; try { history.back(); return; } catch (e) {} }   /* the popstate does the closing */
+    teardown();
+  }
+  async function openSheet(el) {
+    if (layer) return;
+    fromEl = el; lastFocus = document.activeElement;
+    shade = document.createElement('div'); shade.className = 'bbhs-backdrop'; shade.addEventListener('click', function () { closeSheet(); });
+    layer = document.createElement('div'); layer.className = 'bbhs'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-labelledby', 'bbhs-title');
+    document.body.appendChild(shade); document.body.appendChild(layer);
+    wasOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('popstate', onPop);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+    try { history.pushState({ bbHubSign: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+    const s = await session();
+    if (!layer) return;
+    if (s && !(await hubs(s.access_token)).refused) drawAccount(s, ''); else drawForm();
+    fit();
+  }
+
+  function drawForm() {
+    if (!layer) return;
+    const who = nice(seat());
+    layer.innerHTML = '<form novalidate><div class="bbhs-body">'
+      + '<h2 id="bbhs-title">Sign in to the Hub</h2>'
+      + '<p class="bbhs-lead">This seat is ' + esc(who) + '. Sign in once on this device with your own BB email and password.</p>'
+      + '<label for="bbhs-email">BB email</label><input id="bbhs-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">'
+      + '<label for="bbhs-pass">Password</label><input id="bbhs-pass" name="password" type="password" autocomplete="current-password">'
+      + '<p class="bbhs-err" role="alert"></p>'
+      + '</div><div class="bbhs-bar"><button type="button" data-act="hub-signin-cancel">Cancel</button><button type="submit" class="bbhs-go" data-act="hub-signin-go">Sign in</button></div></form>';
+    const form = layer.querySelector('form'), email = layer.querySelector('#bbhs-email'), pass = layer.querySelector('#bbhs-pass'), err = layer.querySelector('.bbhs-err'), go = layer.querySelector('.bbhs-go');
+    layer.querySelector('[data-act="hub-signin-cancel"]').addEventListener('click', function () { closeSheet(); });
+    const say = function (text) { err.textContent = text; go.disabled = false; go.textContent = 'Sign in'; };
+    const refuse = function (text) { pass.value = ''; say(text); try { pass.focus(); } catch (e) {} };
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (go.disabled) return;
+      const mail = email.value.trim(), word = pass.value, who = seat();
+      if (!mail || !word) { say('Type your BB email and your password.'); return; }
+      /* said before anything is sent: a seat only ever signs in as the person it belongs to */
+      if (nameOf(mail) !== who.toLowerCase()) { refuse('This seat is ' + nice(who) + '. Sign in with ' + nice(who) + '’s own BB email.'); return; }
+      const a = auth();
+      if (!a) { say(words(null)); return; }
+      err.textContent = ''; go.disabled = true; go.textContent = 'Signing in';
+      let r; try { r = await a.signInWithPassword({ email: mail, password: word }); } catch (x) { r = { error: x }; }
+      if (!layer) { if (!r.error) await signOut(); return; }
+      const s = r && r.data && r.data.session;
+      if (r.error || !s) { refuse(words(r.error)); return; }
+      /* the DOOR decides who is on the team, never this page. A sign in the door will not take is not kept. */
+      hubsP = null; const h = await hubs(s.access_token);
+      if (h.refused) { await signOut(); if (layer) refuse('This email is not on the active BB team, so the Hub stays shut for it.'); return; }
+      if (h.lost) { await signOut(); if (layer) refuse('The Hub did not answer. Check your connection and try again.'); return; }
+      if (!layer) return;
+      const c = fromEl && fromEl._bbhClient;
+      if (c && h.set.has(String(c.id))) closeSheet(function () { bbHub.show(String(c.id), c.name); });
+      else drawAccount(s, c ? c.name : '');
+    });
+    try { email.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function drawAccount(s, noHubFor) {
+    if (!layer) return;
+    layer.innerHTML = '<form novalidate><div class="bbhs-body">'
+      + '<h2 id="bbhs-title">The Hub</h2>'
+      + '<p class="bbhs-lead">Signed in as ' + esc(nice(seat())) + ', ' + esc(s.user.email) + '. This device remembers it.</p>'
+      + (noHubFor ? '<p>' + esc(noHubFor) + ' has no Hub yet. Their app shows on each client that has one.</p>' : '')
+      + '<p class="bbhs-err" role="alert"></p>'
+      + '</div><div class="bbhs-bar"><button type="button" data-act="hub-signout">Sign out of the Hub</button><button type="submit" class="bbhs-go" data-act="hub-signin-close">Close</button></div></form>';
+    layer.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); closeSheet(); });
+    layer.querySelector('[data-act="hub-signout"]').addEventListener('click', async function () { await signOut(); closeSheet(); });
+    try { layer.querySelector('.bbhs-go').focus({ preventScroll: true }); } catch (e) {}
+  }
+})();
+/* @@BB_HUB_HOST_PART_END@@ */</script>
 <!-- @@BB_HUB_PANEL_END@@ -->
